@@ -29,9 +29,9 @@ and startup is unaffected.
 implementation("{{ site.maven_group }}:{{ site.maven_artifact }}:{{ site.peekaboot_version }}")
 ```
 
-On Gradle with Spring Boot 4.1, import Boot's BOM through the `io.spring.dependency-management`
-plugin or `enforcedPlatform(...)`. A plain `platform(...)` lets Peekaboot raise your app to
-Spring Boot 4.2.
+Peekaboot's poms name Spring Boot 4.1.2. An app on 4.1.2 or newer keeps its own Boot version.
+On 4.1.0 or 4.1.1 a Gradle build with a plain `platform(...)` is raised to 4.1.2, and
+maven-enforcer's `requireUpperBoundDeps` fails a Maven build. Update Boot there.
 
 ## Run your app {#run-your-app}
 
