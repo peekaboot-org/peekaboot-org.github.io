@@ -140,11 +140,15 @@ If that is not acceptable, keep the starter out of the artifact.
 
 ### JSqlParser on your classpath {#jsqlparser}
 
-JSqlParser has two effects, both with `peekaboot.enabled=false`.
+JSqlParser has two effects. Neither needs Peekaboot switched on.
 
-**JaCoCo prints a stack trace.** On the first test run the JaCoCo agent prints a
-`MethodTooLargeException` for `CCJSqlParserTokenManager`, about 230 lines long. Exclude
-JSqlParser from instrumentation.
+**JaCoCo prints a stack trace.** The JaCoCo agent cannot instrument JSqlParser's
+`CCJSqlParserTokenManager`. The first time a test JVM parses SQL with JSqlParser, the agent
+prints a stack trace that ends in `MethodTooLargeException`. The tests still pass.
+
+With Peekaboot enabled that is the first SQL query. With `peekaboot.enabled=false` it is a
+Spring Data JPA repository with a native `@Query`, or any query once you set
+`jdbc.datasource-proxy.enabled=true`. Exclude JSqlParser from instrumentation.
 
 Maven:
 
@@ -172,8 +176,9 @@ tasks.withType<Test>().configureEach {
 
 **Spring Data JPA uses it.** Spring Data JPA logs `JSqlParser is in classpath; If applicable,
 JSqlParser will be used`. Its reference documentation says it then parses native queries with
-JSqlParser, including to derive the count query of a paged one. It names no property to choose
-the parser. Without JSqlParser it uses a built-in parser that handles only simple queries.
+JSqlParser, including to derive the count query of a paged one. No property chooses the
+parser; `@EnableJpaRepositories(queryEnhancerSelector = ...)` does. Without JSqlParser it uses
+a built-in parser that handles only simple queries.
 
 **Removing it.** To drop JSqlParser, exclude it from the starter and turn off the SQL analysis of
 datasource-micrometer. The analysis needs JSqlParser, so never exclude one without the other.
@@ -195,7 +200,8 @@ datasource-micrometer. The analysis needs JSqlParser, so never exclude one witho
 jdbc.opentelemetry.analysis.enabled=false
 ```
 
-Exported JDBC query spans then lose their query summary, operation name and collection name.
+Exported JDBC query spans then lose their query text, query summary, operation name and
+collection name.
 Native queries in Spring Data JPA go through its built-in parser. Declare
 `@Query(countQuery = ...)` on paged native queries that are not simple.
 
