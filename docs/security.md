@@ -59,7 +59,7 @@ This is the complete list. Anyone who can reach `/peekaboot/**` can read all of 
 | Micrometer meters: names, tags, measurements | Meters tab | Tag values by key and by value shape |
 | Up to 30 days of CPU, memory, thread, HTTP, connection-pool and log-event history, and the list of collected meters | Insights tab, `/peekaboot/api/insights/**` | No |
 | Request traces: span tree, span names, timings, tags, the exception and stack trace of a failed span, SQL text and bind parameters | Traces tab, toolbar | Tags, exceptions, SQL and bind parameters by value shape only |
-| Request and response headers, query and form parameters, resolved controller | Traces tab, toolbar | Headers and parameters by key and by value shape. A value over 4,096 characters is cut. |
+| Request and response headers, query and form parameters, resolved controller | Traces tab, toolbar | Headers and parameters by key and by value shape, and client-address headers such as `X-Forwarded-For` by name. A value over 4,096 characters is cut. |
 | The message and stack trace of every log event, inside a trace or not, and the names of its logger and thread | Logs tab of a trace, `/peekaboot/api/logs` | Message and stack trace by value shape only. Logger and thread names are shown as is. |
 
 SQL text is shown as your JDBC instrumentation records it, with any literal values, and bind
@@ -112,14 +112,15 @@ security.
 
 ## Masking {#masking}
 
-Masking is on by default and has nothing to configure. It replaces a value with `******`
-wherever the Masked column of the [table above](#what-the-dashboard-and-api-expose) says so. It
-also masks the request path, the database connection parameters in Peekaboot's startup log line
-and the exception message and stack trace on the error page.
+Masking is on by default. Its one setting,
+[`peekaboot.masking.request-headers`]({{ '/docs/configuration/' | relative_url }}#peekabootmasking),
+names request headers to mask whole. Masking replaces a value with `******` wherever the Masked
+column of the [table above](#what-the-dashboard-and-api-expose) says so. It also masks the
+request path, the database connection parameters in Peekaboot's startup log line and the
+exception message and stack trace on the error page.
 
 Your own `SanitizingFunction` beans also run on environment and config values. They do not run on
-headers, parameters, span tags, SQL, log lines or the error page, and Peekaboot has no property or
-bean that adds a masking rule.
+headers, parameters, span tags, SQL, log lines or the error page, and no bean adds a masking rule.
 
 `/peekaboot/api/features` names the literal in `maskLiteral`.
 [Agents]({{ '/docs/agents/' | relative_url }}#masked-values) says how an agent reads it.

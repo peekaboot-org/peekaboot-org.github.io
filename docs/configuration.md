@@ -117,6 +117,17 @@ the property and its value.
 `unmasking.enabled` changes nothing on its own, see [Security, two opt-ins before a real value
 is shown]({{ '/docs/security/' | relative_url }}#masking-opt-ins).
 
+### Masking {#peekabootmasking}
+
+| Property | Default | Effect |
+|---|---|---|
+| `peekaboot.masking.request-headers` | client-address headers | These request headers show as `******` wherever Peekaboot shows a request. A list you set replaces the default, and an empty value masks none. Headers masked for their name, such as `Authorization` or `Cookie`, stay masked whatever it says. |
+
+The names are matched in any case. The default holds `X-Forwarded-For`, `X-Real-IP`, `Forwarded`,
+`CF-Connecting-IP`, `CF-Connecting-IPv6`, `Cf-Pseudo-IPv4`, `True-Client-IP`, `X-Client-IP`,
+`X-Cluster-Client-IP`, `Fastly-Client-IP`, `Fly-Client-IP`, `X-Original-Forwarded-For` and
+`X-Envoy-External-Address`.
+
 ### Storage {#peekabootstorage}
 
 | Property | Default | Effect |
