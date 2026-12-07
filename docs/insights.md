@@ -24,7 +24,7 @@ pool, no Hibernate, no `datasource-micrometer`) shows "No data".
 
 | Panel | id | Meters |
 |---|---|---|
-| CPU usage | `cpu` | `process.cpu.usage`, `system.cpu.usage`, `jvm.gc.overhead` |
+| CPU usage | `cpu` | `process.cpu.time`, `system.cpu.usage`, `jvm.gc.overhead` |
 | System load | `load` | `system.load.average.1m`, `system.cpu.count` |
 | Heap memory | `heap` | `jvm.memory.*{area=heap}` |
 | Non-heap memory | `nonheap` | `jvm.memory.*{area=nonheap}` |
@@ -164,7 +164,7 @@ do. Peekaboot charts and serves it from 0 to 100.
 | `id` | unique within the panel | the meter name |
 | `label` | the legend entry | the meter name |
 | `tags` | narrows which meters of that name are summed | none, so all are summed |
-| `stat` | `value`, `rate`, `avg`, `max` | `value` |
+| `stat` | `value`, `rate`, `utilization`, `avg`, `max` | `value` |
 | `unit` | overrides the panel's unit for this line | the panel's |
 | `subtract-meter` | subtracts another meter's value; only with `stat: value` | none |
 | `alternatives` | meters to read when `meter` does not exist, each a `meter` with optional `tags`, as in `[{ meter: jvm.memory.used, tags: { jvm.memory.type: heap } }]` | none |
@@ -180,6 +180,7 @@ the log gets a WARN naming the series after three ticks.
 |---|---|
 | `value` | The meter's current value: a gauge, a counter's total, or a long task timer's active tasks |
 | `rate` | The count's increase per second since the previous sample. The first sample after a start is a gap |
+| `utilization` | The share of the JVM's processors a CPU-time counter used since the previous sample, from 0 to 1, so chart it in `percent`. The first sample after a start is a gap. The counter needs a time base unit (ns, us, ms or s). Without one the line stays empty |
 | `avg` | The average duration of the calls since the previous sample. No calls gives a gap |
 | `max` | Micrometer's MAX for a timer or summary |
 
