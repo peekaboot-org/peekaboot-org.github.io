@@ -18,3 +18,4 @@ An agent debugging an application that runs Peekaboot starts with `GET /peekaboo
 
 - [Quick start](https://www.peekaboot.org/docs/quick-start/)
 - [Troubleshooting](https://www.peekaboot.org/docs/troubleshooting/)
+- [Live demo API](https://demo.peekaboot.org/peekaboot/api): a public sample app whose API answers without credentials; everyone shares it, and its sample data resets every hour
