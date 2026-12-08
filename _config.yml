@@ -9,6 +9,7 @@ baseurl: ""
 theme: null
 
 repository_url: https://github.com/peekaboot-org/peekaboot
+demo_url: https://demo.peekaboot.org/
 maven_group: org.peekaboot
 maven_artifact: peekaboot-spring-boot-starter
 peekaboot_version: 1.5.1
