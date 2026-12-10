@@ -16,6 +16,10 @@
     --pk-link: #447718;         /* 5.39:1 on white, 4.90:1 on --bulma-background */
     --pk-link-hover: #3a6516;
 
+    /* Red for the arrow over the screenshots. They have a white page and, in dark mode, a
+       #0d1117 toolbar, so each value clears 3:1 against both. --bulma-danger renders pink. */
+    --pk-pointer: #d32030;      /* 5.2:1 on white */
+
     /* Highlighted code, in the text colours of tokens.css. Ratios are on the code ground,
        --bulma-background, #f3f4f6. */
     --pk-code-keyword: #02458e; /* 8.50:1 */
@@ -29,6 +33,7 @@
        The background stays Bulma's #14161a; see "Decisions taken deliberately" in README.md. */
     --pk-link: #84cf3d;         /* 9.46:1 on Bulma's dark scheme background, hsl(221 14% 9%) */
     --pk-link-hover: #9bdb5e;
+    --pk-pointer: #ef4444;      /* 3.8:1 on white, 5.0:1 on #0d1117 */
 
     /* On the dark code ground, #1f2229. */
     --pk-code-keyword: #1acdff; /* 8.51:1 */
@@ -44,6 +49,7 @@
     :root:not([data-theme]) {
         --pk-link: #84cf3d;
         --pk-link-hover: #9bdb5e;
+        --pk-pointer: #ef4444;
         --pk-code-keyword: #1acdff;
         --pk-code-string: #3fb950;
         --pk-code-literal: #d29922;
@@ -239,6 +245,54 @@ h4:hover .pk-heading-anchor,
 
 .pk-heading-anchor:hover {
     color: var(--pk-link);
+}
+
+/* The opening screenshot is wider than the feature columns, up to its own pixel width. */
+.pk-hero-shot {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.pk-hero-shot figcaption {
+    margin-top: 0.75rem;
+}
+
+/* The inset sits over the shot as percentages of its 1440x900 pixels, above the bar at nearly
+   twice its size. The arrow's SVG covers the whole shot and draws in those pixels, from the
+   inset's right end down to the bar. */
+.pk-zoomed-shot {
+    position: relative;
+}
+
+.pk-zoomed-shot__inset {
+    position: absolute;
+    left: 3%;
+    top: 75%;
+    width: 78%;
+    background: var(--bulma-scheme-main);
+    box-shadow: 0 0 0 2px var(--bulma-border), 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
+}
+
+.pk-zoomed-shot__arrow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--pk-pointer);
+    stroke-width: 3px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.pk-zoomed-shot__arrow path {
+    vector-effect: non-scaling-stroke;
+}
+
+/* Same tint as the callouts, so the demo reads as a band between the shots and the features. */
+.pk-demo-band {
+    background: var(--bulma-background);
 }
 
 /* Callouts: a coloured left rule on a tinted ground, so the body text keeps its colour. */

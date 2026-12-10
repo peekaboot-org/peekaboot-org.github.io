@@ -522,3 +522,83 @@ test('no doc page scrolls sideways on a phone', async () => {
 
     assert.deepEqual(tooWide, []);
 });
+
+// The toolbar figure's geometry, in page pixels, for the displayed inset and the arrow.
+function toolbarShotBoxes(page) {
+    return page.locator('.pk-zoomed-shot').evaluate((figure) => {
+        const box = (element) => {
+            const {left, right, top, bottom, width} = element.getBoundingClientRect();
+            return {left, right, top, bottom, width};
+        };
+        const shown = (element) => element.getClientRects().length > 0;
+        const main = Array.from(figure.querySelectorAll('.pk-screenshot')).find(shown);
+        const inset = Array.from(figure.querySelectorAll('img[src*="toolbar-bar"]')).find(shown);
+        const svg = figure.querySelector('svg');
+        const path = svg?.querySelector('path');
+        const start = path?.getPointAtLength(0).matrixTransform(path.getScreenCTM());
+        return {
+            viewport: document.documentElement.clientWidth,
+            figure: box(figure),
+            main: box(main),
+            inset: inset && box(inset),
+            // The arrow's drawing space is the shot's own pixels, so its box must be the shot's.
+            arrowSpace: svg && box(svg),
+            arrow: path && {...box(path), shown: shown(path), startX: start.x, startY: start.y},
+            // The crops are 2x, so half their declared width is the bar's run in the shot's own 1440 px.
+            // The declared sizes, because a lazy image has no natural size before it loads.
+            barRunShare: inset && inset.getAttribute('width') / 2 / main.getAttribute('width'),
+        };
+    });
+}
+
+test('the toolbar shot points at the bar', async () => {
+    const MIN_MAGNIFICATION = 1.7;
+    const problems = [];
+    for (const width of [DESKTOP_WIDTH, PHONE_WIDTH]) {
+        for (const js of [true, false]) {
+            const where = `${width} px ${js ? 'with' : 'without'} JavaScript`;
+            const {viewport, figure, main, inset, arrow, arrowSpace, barRunShare} =
+                await onPage('/', {width, js}, toolbarShotBoxes);
+            if (!inset || !arrow?.shown) {
+                problems.push(`${where}: the inset or the arrow is missing`);
+                continue;
+            }
+            const strip = main.top + 0.92 * (main.bottom - main.top);
+            const magnification = inset.width / (barRunShare * main.width);
+            if (inset.left < Math.max(figure.left, 0) || inset.right > Math.min(figure.right, viewport)
+                || inset.top < figure.top || inset.bottom > strip) {
+                problems.push(`${where}: the inset is not inside the figure above the toolbar strip`);
+            }
+            if (magnification < MIN_MAGNIFICATION) {
+                problems.push(`${where}: the inset shows the bar ${magnification.toFixed(2)}x, `
+                    + `want ${MIN_MAGNIFICATION}x or more`);
+            }
+            if (arrowSpace.left !== main.left || arrowSpace.right !== main.right
+                || arrowSpace.top !== main.top
+                || arrowSpace.bottom !== main.bottom) {
+                problems.push(`${where}: the arrow is drawn in a box other than the shot's`);
+            }
+            if (arrow.startX < inset.left || arrow.startX > inset.right
+                || arrow.startY < inset.top || arrow.startY > inset.bottom) {
+                problems.push(`${where}: the arrow starts at ${arrow.startX}, ${arrow.startY}, `
+                    + `outside the inset`);
+            }
+            if (arrow.bottom < strip) {
+                problems.push(`${where}: the arrow ends at ${arrow.bottom}, above the toolbar strip`);
+            }
+        }
+    }
+
+    assert.deepEqual(problems, []);
+});
+
+test('the hero shot keeps its caption off the image', async () => {
+    const gap = await onPage('/', {}, (page) => page.locator('.pk-hero-shot').evaluate((hero) => {
+        const image = Array.from(hero.querySelectorAll('.pk-screenshot'))
+            .find((candidate) => candidate.getClientRects().length > 0);
+        return hero.querySelector('figcaption').getBoundingClientRect().top
+            - image.getBoundingClientRect().bottom;
+    }));
+
+    assert.ok(gap >= 4, `the caption starts ${gap} px under the image`);
+});

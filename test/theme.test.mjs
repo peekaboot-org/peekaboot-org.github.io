@@ -28,7 +28,7 @@ const SWEPT_MODES = ['light', 'dark', 'dark without JavaScript'];
 
 // peekaboot.css states each dark value twice, for [data-theme="dark"] and for a dark OS
 // without the script.
-const DARK_TOKENS = ['--pk-link', '--pk-link-hover', '--pk-code-keyword', '--pk-code-string',
+const DARK_TOKENS = ['--pk-link', '--pk-link-hover', '--pk-pointer', '--pk-code-keyword', '--pk-code-string',
     '--pk-code-literal', '--pk-code-comment'];
 
 let site;
@@ -312,4 +312,65 @@ test('a stored theme outlasts an OS theme change', async () => {
     const shown = await onPage('/docs/quick-start/', {storedTheme: 'light'}, themeOnceOsIsDark);
 
     assert.deepEqual(shown, {theme: 'light', toggleLabel: 'Switch to dark theme'});
+});
+
+test('the toolbar zoom follows the page theme', async () => {
+    const shown = {};
+    const wanted = {};
+    for (const [mode, options] of Object.entries(MODES)) {
+        shown[mode] = await onPage('/', options, (page) => page.locator('img[src*="toolbar-bar"]')
+            .evaluateAll((images) => images.filter((image) => image.getClientRects().length > 0)
+                .map((image) => /-(light|dark)\.png$/.exec(image.currentSrc || image.src)[1])));
+        wanted[mode] = [options.scheme];
+    }
+
+    assert.deepEqual(shown, wanted);
+});
+
+// Text-free spots of the 1440x900 shot, one on the page beside the table and one on the bar
+// between its metrics and the traceId: the grounds the arrow is drawn over.
+const SHOT_GROUNDS = {page: [1236, 776], bar: [1000, 880]};
+// A square this wide around a ground spot must be one colour, or a recapture put text there.
+const PLAIN_GROUND_REACH = 4;
+
+test('the toolbar arrow stands out from the shot it points at', async () => {
+    const problems = [];
+    for (const [mode, options] of Object.entries(MODES)) {
+        const grounds = await onPage('/', options, (page) => page.evaluate(async ([spots, reach]) => {
+            const arrow = document.querySelector('.pk-zoomed-shot__arrow');
+            const shot = Array.from(document.querySelectorAll('.pk-zoomed-shot .pk-screenshot'))
+                .find((image) => image.getClientRects().length > 0);
+            await shot.decode();
+            const context = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+            const linear = (channel) => {
+                const share = channel / 255;
+                return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+            };
+            const luminance = ([red, green, blue]) =>
+                0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+            context.fillStyle = getComputedStyle(arrow).stroke;
+            context.fillRect(0, 0, 1, 1);
+            const stroke = luminance(context.getImageData(0, 0, 1, 1).data);
+            context.canvas.width = shot.naturalWidth;
+            context.canvas.height = shot.naturalHeight;
+            context.drawImage(shot, 0, 0);
+            return Object.entries(spots).map(([name, [x, y]]) => {
+                const side = 2 * reach + 1;
+                const pixels = context.getImageData(x - reach, y - reach, side, side).data;
+                const plain = pixels.every((channel, i) => channel === pixels[i % 4]);
+                const ratio = (ground) => (Math.max(stroke, ground) + 0.05) / (Math.min(stroke, ground) + 0.05);
+                return {name, plain, ratio: ratio(luminance(pixels.slice(0, 3)))};
+            });
+        }, [SHOT_GROUNDS, PLAIN_GROUND_REACH]));
+        for (const {name, plain, ratio} of grounds) {
+            if (!plain) {
+                problems.push(`${mode}, over the ${name}: the spot is not one plain colour any more`);
+            } else if (ratio < GRAPHIC_CONTRAST) {
+                problems.push(`${mode}, over the ${name}: ${ratio.toFixed(2)}:1, `
+                    + `want ${GRAPHIC_CONTRAST}:1 or more`);
+            }
+        }
+    }
+
+    assert.deepEqual(problems, []);
 });

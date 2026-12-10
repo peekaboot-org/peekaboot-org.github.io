@@ -8,16 +8,147 @@ redirect_from:
 <section class="hero is-medium">
   <div class="hero-body">
     <div class="container has-text-centered">
-      <figure class="image is-96x96 mx-auto mb-4">
+      <div class="image is-96x96 mx-auto mb-4">
         <img class="pk-only-light" src="{{ '/assets/img/logo-full.png' | relative_url }}" alt="The Peekaboot logo" width="480" height="480">
         <img class="pk-only-dark" src="{{ '/assets/img/logo-mark-dark-480.png' | relative_url }}" alt="The Peekaboot logo" width="480" height="480">
-      </figure>
+      </div>
       <h1 class="title is-1">Peekaboot</h1>
       <p class="subtitle is-4">{{ site.description }}</p>
+      <p class="content">
+        Traces with their SQL statements, logs, health, config, migrations and metrics of your
+        running app, in one dashboard. One dependency, no collector to run.
+      </p>
       <div class="buttons is-centered mt-5">
         <a class="button is-primary is-medium" href="{{ '/docs/quick-start/' | relative_url }}">Quick start</a>
         <a class="button is-medium" href="{{ site.demo_url }}">Live demo</a>
         <a class="button is-medium" href="{{ site.repository_url }}">GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="pk-hero-shot">
+    {% include screenshot.html name="trace-detail-sql" caption="One request to <code>/orders</code>: its spans with timings, a repeated query flagged, and one statement opened, formatted, with its parameters filled in, its duration and its row count." %}
+  </div>
+</section>
+
+<section class="section pk-demo-band">
+  <div class="container has-text-centered">
+    <h2 class="title is-3">Live demo</h2>
+    <p class="content">
+      <a href="{{ site.demo_url }}">demo.peekaboot.org</a> runs an example app with Peekaboot. No
+      install needed. Its pages trigger slow queries, N+1 loads, failing calls and errors, and its
+      dashboard shows what they did. Everyone shares the demo, and its sample data resets every
+      hour.
+    </p>
+    <div class="buttons is-centered">
+      <a class="button is-primary" href="{{ site.demo_url }}">Open the demo app</a>
+      <a class="button" href="{{ site.demo_url | append: 'peekaboot/' }}">Open its dashboard</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="columns is-vcentered">
+      <div class="column is-5">
+        <h2 class="title is-4">Traces with SQL queries</h2>
+        <p class="content">
+          The last 1,000 requests, jobs and messages your app handled, each with its spans, SQL
+          statements and logs. Every statement shows its duration, row count and bind parameters. With
+          Hibernate on the classpath it can also be shown formatted. On a local run they survive a
+          restart.
+          <a href="{{ '/docs/traces/' | relative_url }}">Traces</a>
+        </p>
+      </div>
+      <div class="column is-7">
+        {% include screenshot.html name="trace-detail-queries" %}
+      </div>
+    </div>
+
+    <div class="columns is-vcentered">
+      <div class="column is-5">
+        <h2 class="title is-4">Dev toolbar</h2>
+        <p class="content">
+          A bar at the bottom of every HTML page your app renders, with the request's status,
+          duration and span, query and log counts. Click it for that request's trace, queries
+          and logs.
+          <a href="{{ '/docs/dev-toolbar/' | relative_url }}">Dev toolbar</a>
+        </p>
+      </div>
+      <div class="column is-7">
+        {%- capture toolbar_overlay -%}
+        <div class="pk-zoomed-shot__inset">
+          <img class="pk-only-light" src="{{ '/assets/img/screenshots/toolbar-bar-light.png' | relative_url }}" alt="" width="1210" height="74" loading="lazy">
+          <img class="pk-only-dark" src="{{ '/assets/img/screenshots/toolbar-bar-dark.png' | relative_url }}" alt="" width="1196" height="74" loading="lazy">
+        </div>
+        <svg class="pk-zoomed-shot__arrow" viewBox="0 0 1440 900" aria-hidden="true" focusable="false">
+          <path d="M1160 712 H1190 C1262 712 1262 840 1130 840 H600 Q570 840 570 860 V866 M556 850 L570 868 L584 850"/>
+        </svg>
+        {%- endcapture -%}
+        {%- assign toolbar_alt = site.data.screenshots['toolbar-collapsed'] | append: ', and a zoomed view of the bar' -%}
+        {% include screenshot.html name="toolbar-collapsed" class="pk-zoomed-shot" alt=toolbar_alt overlay=toolbar_overlay %}
+      </div>
+    </div>
+
+    <div class="columns is-vcentered">
+      <div class="column is-5">
+        <h2 class="title is-4">Error page</h2>
+        <p class="content">
+          In place of Spring Boot's whitelabel page, errors show the exception and a stack trace
+          with framework frames folded.
+          <a href="{{ '/docs/error-page/' | relative_url }}">Error page</a>
+        </p>
+      </div>
+      <div class="column is-7">
+        {% include screenshot.html name="error-page" %}
+      </div>
+    </div>
+
+    <div class="columns is-vcentered">
+      <div class="column is-5">
+        <h2 class="title is-4">Dashboard</h2>
+        <p class="content">
+          Overview, Insights, Lifecycle, Traces, Meters, Environment, Flyway, Liquibase,
+          Loggers, Config and Scheduled Tasks, at <code>/peekaboot</code> in your running app.
+          Tabs for things your app doesn't use stay hidden.
+          <a href="{{ '/docs/dashboard/' | relative_url }}">The dashboard</a>
+        </p>
+      </div>
+      <div class="column is-7">
+        {% include screenshot.html name="dashboard-overview" %}
+      </div>
+    </div>
+
+    <div class="columns is-vcentered">
+      <div class="column is-5">
+        <h2 class="title is-4">Insights</h2>
+        <p class="content">
+          Charts over time of the meters your app already publishes.
+          <a href="{{ '/docs/insights/' | relative_url }}">Insights</a>
+        </p>
+      </div>
+      <div class="column is-7">
+        {% include screenshot.html name="dashboard-insights" %}
+      </div>
+    </div>
+
+    <div class="columns is-vcentered">
+      <div class="column is-5">
+        <h2 class="title is-4">HTTP API for agents and scripts</h2>
+        <p class="content">
+          Everything the dashboard shows is JSON under <code>/peekaboot/api</code>, which lists
+          its endpoints and links the OpenAPI 3.1 document. See
+          <a href="{{ '/docs/api/' | relative_url }}">HTTP API</a>,
+          <a href="{{ '/docs/agents/' | relative_url }}">Agents</a> and
+          <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a>.
+        </p>
+      </div>
+      <div class="column is-7">
+        <pre><code>curl -s http://localhost:8080/peekaboot/api | jq
+curl -s http://localhost:8080/peekaboot/api/routes | jq
+curl -s http://localhost:8080/peekaboot/api/errors | jq</code></pre>
       </div>
     </div>
   </div>
@@ -58,97 +189,6 @@ redirect_from:
       <div class="column">
         <p class="heading">Gradle</p>
         <pre><code>implementation("{{ site.maven_group }}:{{ site.maven_artifact }}:{{ site.peekaboot_version }}")</code></pre>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div class="columns is-vcentered">
-      <div class="column is-5">
-        <h2 class="title is-4">Dev toolbar</h2>
-        <p class="content">
-          A bar at the bottom of every HTML page your app renders. Click it for the trace, queries
-          and logs of that request.
-          <a href="{{ '/docs/dev-toolbar/' | relative_url }}">Dev toolbar</a>
-        </p>
-      </div>
-      <div class="column is-7">
-        {% include screenshot.html name="toolbar-collapsed" %}
-      </div>
-    </div>
-
-    <div class="columns is-vcentered">
-      <div class="column is-5">
-        <h2 class="title is-4">Error page</h2>
-        <p class="content">
-          In place of Spring Boot's whitelabel page, errors show the exception and a stack trace
-          with framework frames folded.
-          <a href="{{ '/docs/error-page/' | relative_url }}">Error page</a>
-        </p>
-      </div>
-      <div class="column is-7">
-        {% include screenshot.html name="error-page" %}
-      </div>
-    </div>
-
-    <div class="columns is-vcentered">
-      <div class="column is-5">
-        <h2 class="title is-4">Dashboard</h2>
-        <p class="content">
-          Health, build info, configuration, migrations, loggers, Lifecycle and Meters, at
-          <code>/peekaboot</code> in your running app.
-          <a href="{{ '/docs/dashboard/' | relative_url }}">The dashboard</a>
-        </p>
-      </div>
-      <div class="column is-7">
-        {% include screenshot.html name="dashboard-overview" %}
-      </div>
-    </div>
-
-    <div class="columns is-vcentered">
-      <div class="column is-5">
-        <h2 class="title is-4">Traces with SQL queries</h2>
-        <p class="content">
-          The last 1,000 requests your app served, each with its span tree, SQL queries and
-          timings. No collector to run. On a local run they survive a restart.
-          <a href="{{ '/docs/traces/' | relative_url }}">Traces</a>
-        </p>
-      </div>
-      <div class="column is-7">
-        {% include screenshot.html name="trace-detail-queries" %}
-      </div>
-    </div>
-
-    <div class="columns is-vcentered">
-      <div class="column is-5">
-        <h2 class="title is-4">Insights</h2>
-        <p class="content">
-          Charts over time of the meters your app already publishes.
-          <a href="{{ '/docs/insights/' | relative_url }}">Insights</a>
-        </p>
-      </div>
-      <div class="column is-7">
-        {% include screenshot.html name="dashboard-insights" %}
-      </div>
-    </div>
-
-    <div class="columns is-vcentered">
-      <div class="column is-5">
-        <h2 class="title is-4">HTTP API for agents and scripts</h2>
-        <p class="content">
-          Everything the dashboard shows is JSON under <code>/peekaboot/api</code>, which lists
-          its endpoints and links the OpenAPI 3.1 document. See
-          <a href="{{ '/docs/api/' | relative_url }}">HTTP API</a>,
-          <a href="{{ '/docs/agents/' | relative_url }}">Agents</a> and
-          <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a>.
-        </p>
-      </div>
-      <div class="column is-7">
-        <pre><code>curl -s http://localhost:8080/peekaboot/api | jq
-curl -s http://localhost:8080/peekaboot/api/routes | jq
-curl -s http://localhost:8080/peekaboot/api/errors | jq</code></pre>
       </div>
     </div>
   </div>

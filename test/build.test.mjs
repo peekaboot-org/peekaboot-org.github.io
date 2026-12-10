@@ -160,12 +160,42 @@ test('the landing page presents the HTTP API', () => {
         ...['/docs/api/', '/docs/agents/', '/llms.txt']
             .filter((href) => !api.markup.includes(`href="${href}"`))
             .map((href) => `a link to ${href} in the API block`),
-        ...['Lifecycle', 'Meters']
+        ...['Overview', 'Insights', 'Lifecycle', 'Traces', 'Meters', 'Environment', 'Flyway',
+            'Liquibase', 'Loggers', 'Config', 'Scheduled Tasks']
             .filter((tab) => !dashboard.text.includes(tab))
             .map((tab) => `"${tab}" in the Dashboard block`),
     ];
 
     assert.deepEqual(missing, []);
+});
+
+test('the landing page leads with an opened query', () => {
+    const figure = mainContent('/').split('<figure')[1] ?? '';
+
+    assert.ok(figure.includes('/trace-detail-sql-light.png"'), 'the first figure has the light shot');
+    assert.ok(figure.includes('/trace-detail-sql-dark.png"'), 'the first figure has the dark shot');
+});
+
+test('the landing page shows before it installs', () => {
+    const page = html('/');
+    const headings = [...page.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map(([, heading]) => heading);
+    const position = (heading) => page.search(new RegExp(`<h2[^>]*>${heading}</h2>`));
+    const warning = page.indexOf('pk-callout--warning');
+
+    assert.deepEqual(headings, ['Live demo', 'Traces with SQL queries', 'Dev toolbar', 'Error page',
+        'Dashboard', 'Insights', 'HTTP API for agents and scripts', 'Add the dependency',
+        'Off on a deployment']);
+    assert.ok(position('HTTP API for agents and scripts') < warning
+        && warning < position('Add the dependency'), 'the warning sits between the API and the dependency');
+});
+
+test('the demo section links the demo and its dashboard', () => {
+    const demo = landingBlock('Live demo');
+
+    assert.ok(demo.markup.includes('href="https://demo.peekaboot.org/"'), 'a link to the demo app');
+    assert.ok(demo.markup.includes('href="https://demo.peekaboot.org/peekaboot/"'),
+        'a link to the demo dashboard');
+    assert.ok(demo.text.replace(/\s+/g, ' ').includes('resets every hour'), 'it says when the sample data resets');
 });
 
 test('the API page and llms.txt say what only the API serves', () => {
@@ -297,4 +327,18 @@ test("the guard's username rule is on both pages", () => {
             .map((phrase) => `${urlPath} lacks "${phrase}"`));
 
     assert.deepEqual(missing, []);
+});
+
+test('the toolbar zoom is decorative', () => {
+    const figure = mainContent('/').split('<figure').find((markup) => markup.includes('pk-zoomed-shot')) ?? '';
+    const bars = [...figure.matchAll(/<img\b[^>]*toolbar-bar[^>]*>/g)].map(([tag]) => tag);
+
+    assert.equal(bars.length, 2, 'the figure has the light and the dark crop');
+    assert.deepEqual(bars.filter((tag) => !tag.includes(' alt=""')), []);
+    assert.ok(figure.includes('<svg') && /<svg\b[^>]*aria-hidden="true"/.test(figure),
+        'the arrow is hidden from assistive technology');
+
+    const docs = html('/docs/dev-toolbar/');
+    assert.ok(!docs.includes('pk-zoomed-shot') && !docs.includes('toolbar-bar'),
+        'the docs page keeps the plain shot');
 });

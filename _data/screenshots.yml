@@ -18,3 +18,4 @@ dashboard-scheduled-tasks: The Scheduled Tasks tab, grouped into cron, fixed del
 trace-detail: The trace detail overlay for a GET /orders request, with a span tree and timing bars
 trace-detail-queries: The Queries tab of a trace, listing its SQL statements with duration, row count and parameters
 trace-detail-async: The Spans tab of a trace, with an async task span under the handler marked as background work
+trace-detail-sql: The Spans tab of a GET /orders trace with one SQL statement opened, formatted, its parameters filled in, with its duration and row count
