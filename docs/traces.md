@@ -146,15 +146,23 @@ tabs and opens on Spans.
 - When the trace failed, the header names its cause and links to the span.
 - Most self time, above the tree, lists up to three spans that spent the longest on their own
   work.
+- A span that ran SQL shows its query and row count. Click that to open the statement in place,
+  with the same controls as on Queries.
+
+{% include screenshot.html name="trace-detail-sql" %}
 
 {% include screenshot.html name="trace-detail-queries" %}
 
 **Queries** lists the SQL the trace ran, one row per statement.
 
-- Each row shows its duration and row count. A query at or above
-  `peekaboot.tracing.slow-query-threshold-ms` (default 50ms) is marked SLOW.
+- Each row names the database and DataSource the statement ran on, and shows its duration and
+  row count. A query at or above `peekaboot.tracing.slow-query-threshold-ms` (default 50ms) is
+  marked SLOW.
+- Formatted lays the SQL out over several lines. It needs Hibernate on the classpath.
 - Bind parameters are listed under the statement, masked like the SQL. Substitute parameters
-  puts them in place of the `?` placeholders.
+  puts them in place of the `?` placeholders, for a statement with one parameter set that
+  matches its placeholders.
+- Copy SQL copies the SQL as shown.
 
 Bind parameters are limited per statement to 1,000 characters a value, 100 parameter sets and
 16,000 characters in all. Past a limit they are cut and the statement says how much is omitted.
