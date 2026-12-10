@@ -157,7 +157,7 @@ surviving page's front matter (`jekyll-redirect-from` is enabled in `_config.yml
 | Trace capture or the span cap | `docs/traces.md`, `docs/troubleshooting.md`, `_includes/facts/trace-memory.md`, `_includes/facts/propagate-context.md` |
 | Root action type detection | `docs/traces.md` |
 | A dashboard tab, or a header control | `docs/dashboard.md`, and re-run the screenshots |
-| The screenshot size | `_includes/screenshot.html`, which declares 1440 by 900 for every shot |
+| The screenshot size | `_includes/screenshot.html`, which declares 1440 by 900 for every shot. The two toolbar close-up `<img>`s in `index.html` carry their own sizes, to update at each recapture; `build.test.mjs` fails on a mismatch |
 | A dashboard tab *rename* | also `docs/troubleshooting.md`, `docs/quick-start.md`, and `docs/api.md` (the `/api/features` flag behind Meters is `metrics`) |
 | `peekaboot-insights-defaults.yml`, or the panel-file schema | `docs/insights.md`, which states the field sets and tabulates the shipped panels |
 | An insights level default, or the memory per series | `_includes/facts/insights-memory.md`, which carries the default figures, `docs/insights.md`, and `docs/configuration.md`, which works an example |
@@ -196,7 +196,12 @@ tabs, plus the revealed, trace-detail and toolbar shots (the product repo's
 `assets/img/screenshots/` and as the keys of `_data/screenshots.yml`, which holds each shot's
 alt text. A page shows a shot with `{% include screenshot.html name="dashboard-overview" %}`,
 plus an optional `caption`, or an `alt` where the page describes the shot differently on
-purpose. When a tab id changes in the product, the files and keys here are renamed to follow.
+purpose, a `class` added to the figure, and an `overlay`, markup placed over the images inside
+the figure (the toolbar close-up and its arrow on the start page).
+`toolbar-collapsed` and `toolbar-bar` are one pair from one page load, so copy them together
+or the close-up's numbers stop matching the bar it zooms into.
+
+When a tab id changes in the product, the files and keys here are renamed to follow.
 
 ## Social images
 
