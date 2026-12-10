@@ -329,6 +329,17 @@ test("the guard's username rule is on both pages", () => {
     assert.deepEqual(missing, []);
 });
 
+test('the traces page explains the statement controls', () => {
+    const missing = ['Formatted', 'Hibernate', 'Substitute parameters', 'Copy SQL']
+        .filter((phrase) => !text('/docs/traces/').includes(phrase))
+        .map((phrase) => `/docs/traces/ lacks "${phrase}"`);
+    if (!images('/docs/traces/').some(({src}) => src?.endsWith('/trace-detail-sql-light.png'))) {
+        missing.push('/docs/traces/ lacks the trace-detail-sql shot');
+    }
+
+    assert.deepEqual(missing, []);
+});
+
 test('the toolbar zoom is decorative', () => {
     const figure = mainContent('/').split('<figure').find((markup) => markup.includes('pk-zoomed-shot')) ?? '';
     const bars = [...figure.matchAll(/<img\b[^>]*toolbar-bar[^>]*>/g)].map(([tag]) => tag);
