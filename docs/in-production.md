@@ -1,6 +1,6 @@
 ---
 title: Production use
-lead: What Peekaboot changes while it is on, what it costs, and how to keep it out of a production build.
+lead: What to set before you turn Peekaboot on for a deployment, what it changes and costs, and how to keep it out of a production build.
 permalink: /docs/in-production/
 ---
 
@@ -8,62 +8,55 @@ Peekaboot is built for one process on your own machine, with no collector or bac
 [Traces, limitations]({{ '/docs/traces/' | relative_url }}#tracing-vs-distributed-tracing) says what that
 leaves to a tracing backend.
 
-## What happens on a deployment {#what-happens-on-a-deployment}
-
-<span id="what-happens-when-you-deploy"></span>A deployment is every launch that is neither a
-local run nor a test, such as `java -jar`, a war, a native image or anything in a container.
+<span id="what-happens-on-a-deployment"></span><span id="what-happens-when-you-deploy"></span>A
+deployment is every launch that is neither a local run nor a test, such as `java -jar`, a war, a
+native image or anything in a container. Peekaboot is off there until you turn it on.
 [Configuration, when Peekaboot is
-on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on) has the rules and every
-switch.
-
-| Part | With Peekaboot off, the default | With `peekaboot.enabled=true` |
-|---|---|---|
-| Dashboard and API | Not served | Served |
-| Peekaboot's guard | Nothing to guard | Armed. HTTP Basic. Startup stops until you set `peekaboot.security.password`. |
-| Dev toolbar | Off | Off until you set `peekaboot.dev-toolbar.enabled=true` |
-| Error page | Off | Off until you set `peekaboot.error-page.enabled=true`. With the guard on, visitors see the status and path only. |
-| Files on disk | None | None until you set `peekaboot.storage.enabled=true` |
-| Tracing and Insights | Off | On, in memory only |
-| Startup and shutdown summaries | None | Logged |
-
-A [local run]({{ '/docs/configuration/' | relative_url }}#local-run) answers only the machine
-it runs on, even on a server. See
-[Security, who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
+on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on) has what each switch does
+there.
 
 ## Before you turn it on {#before-you-turn-it-on}
 
-<span id="if-you-run-it-somewhere-shared"></span>Before `peekaboot.enabled=true` reaches a
-deployment or a machine other people use:
+<span id="if-you-run-it-somewhere-shared"></span>Three things before `peekaboot.enabled=true`
+reaches a deployment or a machine other people use:
 
-1. Verify `peekaboot.enabled` resolves to `false` wherever you do not want the dashboard. The
-   startup summary has no `Peekaboot Dashboard:` line when it is off.
-1. Set `peekaboot.enabled=false` explicitly if you deploy with a launch that [counts as
-   local]({{ '/docs/configuration/' | relative_url }}#local-run).
-1. If Peekaboot must never ship, keep the starter out of the production artifact. See [Keeping
-   it out of the artifact entirely](#keeping-it-out-of-the-artifact-entirely).
-1. Where you turn it on, set `peekaboot.tracing.enabled=false` unless you need traces with
-   their headers, parameters and logs.
-1. Decide on the [Spring Boot defaults Peekaboot
-   changes]({{ '/docs/configuration/' | relative_url }}#what-peekaboot-sets-in-your-application)
-   while it is on. Set `management.tracing.sampling.probability`,
-   `spring.jpa.properties[hibernate.generate_statistics]`,
-   `management.observations.annotations.enabled` and
-   `management.metrics.observations.include-active-long-task-timer` yourself where you want Spring
-   Boot's values.
-1. Protect `/peekaboot/**`. Keep Peekaboot's guard and set `peekaboot.security.password`, from
-   a secret for example. Startup stops without it. See [Security,
-   Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard), or set
+1. **Turn it on only where you want it.** Set `peekaboot.enabled=true` on that deployment. The
+   startup summary has no `Peekaboot Dashboard:` line where it is off. A launch that [counts as
+   local]({{ '/docs/configuration/' | relative_url }}#local-run) turns it on by itself, on a
+   server too, and answers only that machine ([Security, who can reach
+   Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot)). Set
+   `peekaboot.enabled=false` there.
+1. **Set the password.** Set `peekaboot.security.password`, from a secret. Startup stops without
+   it ([Security, Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard)). Or set
    `peekaboot.security.enabled=false` and put a
    [`SecurityFilterChain`]({{ '/docs/security/' | relative_url }}#securing-the-dashboard) in
-   front first. Whoever passes reads everything under [Security, what the dashboard and API
-   show]({{ '/docs/security/' | relative_url }}#what-the-dashboard-and-api-expose).
-1. Restrict network reach as well, with an internal-only ingress, a VPN, or a proxy that
-   forwards `/peekaboot/**` only from trusted sources.
-1. Don't rely on `management.endpoints.web.exposure`. It does not affect `/peekaboot/**`.
-1. Leave `peekaboot.unmasking.enabled=false`. With it on, anyone who can reach
-   `/peekaboot/**` can add `?unmask=true`.
-1. Don't treat masking as complete. Log messages, SQL and request data are masked only
-   where a rule recognises them.
+   front first.
+1. **Mind the network.** Whoever passes reads everything under [what the dashboard and API
+   show]({{ '/docs/security/' | relative_url }}#what-the-dashboard-and-api-expose), and
+   `management.endpoints.web.exposure` does not affect `/peekaboot/**`. Use an internal-only
+   ingress, a VPN, or a proxy that forwards `/peekaboot/**` only from trusted sources. Serve the
+   application over HTTPS, because the password travels with every request.
+
+On that deployment, this covers the first two:
+
+{% include facts/server-recipe.md %}
+
+## Optional hardening {#optional-hardening}
+
+- If Peekaboot must never ship, keep the starter out of the production artifact. See [Keeping
+  it out of the artifact entirely](#keeping-it-out-of-the-artifact-entirely).
+- Set `peekaboot.tracing.enabled=false` unless you need traces with their headers, parameters and
+  logs.
+- Set `management.tracing.sampling.probability`,
+  `spring.jpa.properties[hibernate.generate_statistics]`,
+  `management.observations.annotations.enabled` and
+  `management.metrics.observations.include-active-long-task-timer` yourself where you want Spring
+  Boot's values. See the [Spring Boot defaults Peekaboot
+  changes]({{ '/docs/configuration/' | relative_url }}#what-peekaboot-sets-in-your-application).
+- Leave `peekaboot.unmasking.enabled=false`. With it on, anyone who can reach `/peekaboot/**` can
+  add `?unmask=true`.
+- Don't treat masking as complete. Log messages, SQL and request data are masked only where a
+  rule recognises them.
 
 ## What it changes while it is on {#what-it-costs-while-it-is-on}
 

@@ -28,6 +28,7 @@ const NAVBAR_CURRENT_PAGES = ['/docs/dev-toolbar/', '/docs/traces/', '/docs/api/
 
 // Fragments that pages, bookmarks and the product repo linked before a section was renamed or moved.
 const LEGACY_ANCHORS = [
+    ['/docs/in-production/', 'what-happens-on-a-deployment'],
     ['/docs/in-production/', 'what-happens-when-you-deploy'],
     ['/docs/in-production/', 'what-it-costs-while-it-is-on'],
     ['/docs/in-production/', 'memory'],
@@ -275,17 +276,14 @@ test('headings carry ids that match them', async () => {
     assert.deepEqual(missing, []);
 });
 
-test('in-production says what happens on a deployment and what to set', async () => {
-    const checklistItems = 10;
+test('in-production leads with the must-dos, then optional hardening', async () => {
     const firstSections = await onPage('/docs/in-production/', {}, (page) => page
         .locator('main h2')
         .evaluateAll((headings) => headings.slice(0, 2).map((heading) => heading.id)));
     const {orderedListSizes} = await sectionUnder('/docs/in-production/', 'before-you-turn-it-on');
 
-    assert.deepEqual(firstSections, ['what-happens-on-a-deployment', 'before-you-turn-it-on']);
-    assert.ok(orderedListSizes.some((size) => size >= checklistItems),
-        `ordered lists under #before-you-turn-it-on have ${JSON.stringify(orderedListSizes)} items, `
-        + `want one with ${checklistItems} or more`);
+    assert.deepEqual({firstSections, orderedListSizes},
+        {firstSections: ['before-you-turn-it-on', 'optional-hardening'], orderedListSizes: [3]});
 });
 
 test('the configuration page leads with the settings people change', async () => {
