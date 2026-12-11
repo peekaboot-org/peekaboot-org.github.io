@@ -56,7 +56,7 @@ redirect_from:
         <h2 class="title is-4">Traces with SQL queries</h2>
         <p class="content">
           The last 1,000 requests, jobs and messages your app handled, each with its spans, SQL
-          statements and logs. Every statement shows its duration, row count and bind parameters. With
+          statements and logs. Every statement shows its duration, row count and, on a local run, bind parameters. With
           Hibernate on the classpath it can also be shown formatted. On a local run they survive a
           restart.
           <a href="{{ '/docs/traces/' | relative_url }}">Traces</a>
@@ -97,7 +97,8 @@ redirect_from:
         <h2 class="title is-4">Error page</h2>
         <p class="content">
           In place of Spring Boot's whitelabel page, errors show the exception and a stack trace
-          with framework frames folded.
+          with framework frames folded. With Peekaboot's guard on, visitors see the status and
+          path only.
           <a href="{{ '/docs/error-page/' | relative_url }}">Error page</a>
         </p>
       </div>

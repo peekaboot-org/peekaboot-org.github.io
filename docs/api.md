@@ -388,7 +388,7 @@ by value shape.
 |---|---|
 | `text` | The SQL as captured. A batch is its statements joined by `;` and a newline. |
 | `formatted` | The same SQL formatted for reading. `null` without Hibernate on the classpath, or when formatting failed. |
-| `parameters` | The bind parameters as SQL literals, one list per parameter set. A batch has several sets, a statement without parameters none. |
+| `parameters` | The bind parameters as SQL literals, one list per parameter set. A batch has several sets, a statement without parameters none. Empty while bind values are off, as they are by default on a deployment. |
 | `omittedParameterSets` | How many parameter sets a batch left out of `parameters`. `0` for every other statement. |
 
 `parameters` has these limits:

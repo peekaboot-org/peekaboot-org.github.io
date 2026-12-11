@@ -159,9 +159,11 @@ tabs and opens on Spans.
   row count. A query at or above `peekaboot.tracing.slow-query-threshold-ms` (default 50ms) is
   marked SLOW.
 - Formatted lays the SQL out over several lines. It needs Hibernate on the classpath.
-- Bind parameters are listed under the statement, masked like the SQL. Substitute parameters
-  puts them in place of the `?` placeholders, for a statement with one parameter set that
-  matches its placeholders.
+- Bind parameters are listed under the statement, masked like the SQL. They are recorded on a
+  local run and in tests, not on a deployment unless you set
+  `peekaboot.tracing.bind-parameters.enabled=true`. Without them each statement shows without
+  its values. Substitute parameters puts them in place of the `?` placeholders, for a statement
+  with one parameter set that matches its placeholders.
 - Copy SQL copies the SQL as shown.
 
 Bind parameters are limited per statement to 1,000 characters a value, 100 parameter sets and

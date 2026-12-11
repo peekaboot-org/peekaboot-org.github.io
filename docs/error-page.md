@@ -1,13 +1,13 @@
 ---
 title: Error page
-lead: In place of Spring Boot's whitelabel page, errors show the exception, its message and the stack trace with framework frames folded.
+lead: In place of Spring Boot's whitelabel page, errors show the exception, its message and the stack trace with framework frames folded. With Peekaboot's guard on, visitors see the status and path only.
 permalink: /docs/error-page/
 ---
 
 {% include screenshot.html name="error-page" %}
 
-The page shows the status and reason, the request line, the exception class and message, and
-the stack trace with your own frames marked. Framework frames fold behind a disclosure, see
+With the guard off, the page shows the status and reason, the request line, the exception class
+and message, and the stack trace with your own frames marked. Framework frames fold behind a disclosure, see
 [`peekaboot.stack-trace`]({{ '/docs/configuration/' | relative_url }}#peekabootstacktrace). The
 page carries the [dev toolbar]({{ '/docs/dev-toolbar/' | relative_url }}#the-bar-on-the-error-page),
 which reports the failed request.
@@ -15,9 +15,10 @@ which reports the failed request.
 {% include facts/error-page-accept.md %}
 
 <div class="pk-callout pk-callout--warning" markdown="1">
-**The page shows the exception message and stack trace.** Both are masked by value shape only,
-and the page sits outside Peekaboot's guard. Turned on for a deployment, anyone who can reach
-the application sees them, and the startup report logs a WARN whenever the page is served. See
+**With Peekaboot's guard on, the page shows every visitor the status and path only.** The
+exception is in the request's trace on the dashboard. With the guard off on a deployment, the
+page shows the exception message and stack trace, masked by value shape only, to anyone who can
+reach the application, and Peekaboot logs a WARN at startup. See
 [Security, what the error page shows]({{ '/docs/security/' | relative_url }}#the-error-page).
 </div>
 

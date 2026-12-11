@@ -19,10 +19,10 @@ switch.
 | Part | With Peekaboot off, the default | With `peekaboot.enabled=true` |
 |---|---|---|
 | Dashboard and API | Not served | Served |
-| Peekaboot's guard | Nothing to guard | Armed. HTTP Basic, with the generated password in the startup log. |
+| Peekaboot's guard | Nothing to guard | Armed. HTTP Basic. Startup stops until you set `peekaboot.security.password`. |
 | Dev toolbar | Off | Off until you set `peekaboot.dev-toolbar.enabled=true` |
-| Error page | Off | Off until you set `peekaboot.error-page.enabled=true` |
-| Files on disk | None | None until you set `peekaboot.storage.enabled=true` or `peekaboot.security.credentials-file` |
+| Error page | Off | Off until you set `peekaboot.error-page.enabled=true`. With the guard on, visitors see the status and path only. |
+| Files on disk | None | None until you set `peekaboot.storage.enabled=true` |
 | Tracing and Insights | Off | On, in memory only |
 | Startup and shutdown summaries | None | Logged |
 
@@ -50,7 +50,8 @@ deployment or a machine other people use:
    `management.observations.annotations.enabled` and
    `management.metrics.observations.include-active-long-task-timer` yourself where you want Spring
    Boot's values.
-1. Protect `/peekaboot/**`. Keep Peekaboot's guard with a stable password, see [Security,
+1. Protect `/peekaboot/**`. Keep Peekaboot's guard and set `peekaboot.security.password`, from
+   a secret for example. Startup stops without it. See [Security,
    Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard), or set
    `peekaboot.security.enabled=false` and put a
    [`SecurityFilterChain`]({{ '/docs/security/' | relative_url }}#securing-the-dashboard) in
@@ -79,6 +80,7 @@ It also adds these while `peekaboot.enabled` and `peekaboot.tracing.enabled` are
 | Handler and view spans | A span around each controller method and each rendered view, sent to every exporter |
 | Async task spans | A span around each task a Spring task executor runs inside a trace, sent to every exporter. Turn off with `peekaboot.tracing.async=false`. |
 | Event listener spans | A span around each `@EventListener` call inside a trace, sent to every exporter. Listener beans become proxies. Turn off with `peekaboot.tracing.event-listeners=false`. |
+| Bind values on query spans | Not recorded on a deployment. With `peekaboot.tracing.bind-parameters.enabled=true` they are recorded, and an exporter of yours receives them unmasked. |
 | Database product on query spans | Each query span sent to your exporters carries `peekaboot.db.product`, such as `H2` or `POSTGRESQL`, where the JDBC URL names a product Peekaboot knows. The `jdbc.query` metric does not carry it. |
 | HTML response buffering | With the dev toolbar on, `text/html` responses are buffered up to 2 MiB so the toolbar can be injected. Larger pages stream through without it. |
 | `Server-Timing` header | Every response carries its trace id |

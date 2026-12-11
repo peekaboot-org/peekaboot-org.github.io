@@ -211,11 +211,11 @@ a proxy or a gateway in front does not satisfy it.
 
 **Fix:** one of these.
 
-- Use the username and the generated password from the `Peekaboot Security` block in the
-  startup log. With storage on, only the first start prints the password. Later starts print
-  `Password: unchanged since <date>`. If nobody kept it, delete the credentials file named on
-  that line and restart for a new one.
-- Set your own password with `peekaboot.security.password`.
+- Use the username and the password you set in `peekaboot.security.password`. A deployment
+  has no generated password. On a local run or a test, use the generated one from the
+  `Peekaboot Security` block in the startup log. With storage on, only the first start prints
+  it. Later starts print `Password: unchanged since <date>`. If nobody kept it, delete the
+  credentials file named on that line and restart for a new one.
 - Set `peekaboot.security.enabled=false` where your own security protects the dashboard. If
   that security also uses the `Authorization` header, as HTTP Basic and bearer tokens do, the
   two lock each other out.
@@ -252,12 +252,29 @@ host, the browser asks for credentials on every one of those pages.
 **Fix:** remove `peekaboot.dev-toolbar.enabled: true` from the deployment. It is off there by default.
 If you keep the toolbar on, serve the application over HTTPS. See [Configuration, when Peekaboot is on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on).
 
+## Startup refuses without a guard password {#guard-needs-a-password}
+
+**Cause:** Peekaboot is on in a deployment and its guard is on, and no password is set. Peekaboot
+does not generate one there, because it would print it to the application log. A password stored
+by an earlier run does not count.
+
+**Fix:** one of these.
+
+- Set `peekaboot.security.password`, for example from a secret or the environment variable
+  `PEEKABOOT_SECURITY_PASSWORD`. A blank value counts as not set.
+- Set `peekaboot.security.enabled=false` and protect `/peekaboot/**` with your own security.
+
+See [Security, Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard).
+
 ## The generated password changes on every restart {#password-changes-on-restart}
+
+A generated password exists only on a local run or a test. On a deployment, set
+`peekaboot.security.password`.
 
 **Cause:** one of these.
 
-- `peekaboot.storage.enabled` is `false`, the default on a deployment. The generated password
-  is not saved.
+- `peekaboot.storage.enabled` is `false`, as it is for a test. The generated password is not
+  saved.
 - The log says `another running instance writes to <dir>`. See
   [History is not saved although storage is on](#second-instance).
 

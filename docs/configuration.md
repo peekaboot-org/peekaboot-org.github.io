@@ -11,7 +11,7 @@ Looking for a property? The tables start at [Properties](#properties).
 
 ## When Peekaboot is on {#when-peekaboot-is-on}
 
-Five properties default according to how the application was launched.
+Six properties default according to how the application was launched.
 
 | Property | Local run | Deployment | Test | Turns on |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ Five properties default according to how the application was launched.
 | `peekaboot.storage.enabled` | `true` | `false` | `false` | Writing the charts, the run history and the traces to disk. |
 | `peekaboot.error-page.enabled` | `true` | `false` | `false` | The error page in place of Boot's whitelabel page. |
 | `peekaboot.security.enabled` | `false` | `true` | `false` | Peekaboot's HTTP Basic guard on `/peekaboot/**`. |
+| `peekaboot.tracing.bind-parameters.enabled` | `true` | `false` | `true` | SQL bind values on query spans. |
 
 Any value you set wins, in either direction: `application.yml`, an environment variable or a
 system property. Each property is resolved on its own. Setting `peekaboot.enabled=true` on a
@@ -99,6 +100,7 @@ These switches turn on only with `true`, in any case:
 `peekaboot.storage.traces.enabled`, `peekaboot.error-page.enabled`,
 `peekaboot.security.enabled`, `peekaboot.lifecycle.enabled`,
 `peekaboot.tracing.enabled`, `peekaboot.tracing.async`, `peekaboot.tracing.event-listeners`,
+`peekaboot.tracing.bind-parameters.enabled`,
 `peekaboot.insights.enabled`.
 
 `false`, `no`, `off` and `0` turn them off. Any other value stops startup with a report naming
@@ -163,8 +165,8 @@ empty. A failed write logs one warning and Peekaboot carries on in memory.
 |---|---|---|
 | `peekaboot.security.enabled` | detected | Whether Peekaboot's HTTP Basic guard protects `/peekaboot/**`. |
 | `peekaboot.security.username` | derived | The username the guard accepts. |
-| `peekaboot.security.password` | unset | A fixed password. Nothing is generated or written to disk. |
-| `peekaboot.security.credentials-file` | `security.properties` in the storage directory | Where the generated password's hash is stored. A path you set is written even while storage is off. Readable by its owner only. |
+| `peekaboot.security.password` | unset | A fixed password. Nothing is generated or written to disk. Required on a deployment while the guard is on. |
+| `peekaboot.security.credentials-file` | `security.properties` in the storage directory | Where the generated password's hash is stored, on a local run or a test. A path you set is written even while storage is off. Readable by its owner only. |
 
 The username and password rules, and how to keep a generated password across restarts, are under
 [Security, Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard).
@@ -238,6 +240,7 @@ See [API, health]({{ '/docs/api/' | relative_url }}#health).
 | `peekaboot.tracing.enabled` | `true` | Whether the in-memory trace store exists, and with it the capture of each request's headers, parameters, resolved controller and log lines. Request and response bodies are not captured. |
 | `peekaboot.tracing.async` | `true` | Records a span for each task run on one of Spring's task executors. The span fails when the task throws. Needs `spring.task.execution.propagate-context`, see [Traces, background work]({{ '/docs/traces/' | relative_url }}#background-work). |
 | `peekaboot.tracing.event-listeners` | `true` | Records a span for each call of an `@EventListener` method. An `@Async` listener also needs `spring.task.execution.propagate-context`. See [Traces, event listeners]({{ '/docs/traces/' | relative_url }}#event-listeners). |
+| `peekaboot.tracing.bind-parameters.enabled` | detected | Records the values of a statement's bind parameters. On for a local run and a test, off for a deployment. Off, the Queries view shows each statement without its values. Where on, an application that exports its traces sends the values unmasked. |
 | `peekaboot.tracing.max-traces` | `1000` | Traces kept in the All bucket, oldest evicted first. |
 | `peekaboot.tracing.max-spans-per-trace` | `500` | Spans kept per trace, oldest dropped past it. The trace counts them in `droppedSpans` and shows a `TRUNCATED` badge. |
 | `peekaboot.tracing.max-error-traces` | `100` | Traces kept in the Errors bucket. |

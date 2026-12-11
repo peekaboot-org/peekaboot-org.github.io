@@ -31,10 +31,12 @@ What that means for access:
   `/peekaboot/**` without signing in, and Peekaboot logs a WARN at startup. To let other machines
   in behind a login, set `peekaboot.security.enabled=true` instead.
 - **Local run, toolbar and error page.** A browser request that fails gets the exception, its
-  message and its full stack trace, on the failing URL. A request that does not pass the rule
+  message and its full stack trace, on the failing URL, unless Peekaboot's guard is on. Then
+  every visitor gets the status and the path only. A request that does not pass the rule
   above gets the status and the path only, and no toolbar on any page.
 - **Deployment with `peekaboot.enabled=true`.** Peekaboot's HTTP Basic guard protects every
-  `/peekaboot/**` request. Switch it off to use your own security. See [Peekaboot's
+  `/peekaboot/**` request, and startup stops until you set `peekaboot.security.password`.
+  Switch the guard off to use your own security. See [Peekaboot's
   guard](#peekaboots-guard).
 
 ## What the dashboard and API show {#what-the-dashboard-and-api-expose}
@@ -58,13 +60,16 @@ This is the complete list. Anyone who can reach `/peekaboot/**` can read all of 
 | Start and stop history with version, branch, commit and build time per run, unclean shutdowns | Lifecycle tab, `/peekaboot/api/lifecycle/**` | No |
 | Micrometer meters: names, tags, measurements | Meters tab | Tag values by key and by value shape |
 | Up to 30 days of CPU, memory, thread, HTTP, connection-pool and log-event history, and the list of collected meters | Insights tab, `/peekaboot/api/insights/**` | No |
-| Request traces: span tree, span names, timings, tags, the exception and stack trace of a failed span, SQL text and bind parameters | Traces tab, toolbar | Tags, exceptions, SQL and bind parameters by value shape only |
+| Request traces: span tree, span names, timings, tags, the exception and stack trace of a failed span, SQL text and, where recorded, bind parameters | Traces tab, toolbar | Tags, exceptions, SQL and bind parameters by value shape only |
 | Request and response headers, query and form parameters, resolved controller | Traces tab, toolbar | Headers and parameters by key and by value shape, and client-address headers such as `X-Forwarded-For` by name. A value over 4,096 characters is cut. |
 | The message and stack trace of every log event, inside a trace or not, and the names of its logger and thread | Logs tab of a trace, `/peekaboot/api/logs` | Message and stack trace by value shape only. Logger and thread names are shown as is. |
 
-SQL text is shown as your JDBC instrumentation records it, with any literal values, and bind
-parameters are shown too. Masking applies to what Peekaboot shows. An application that also
-exports its traces, over OTLP for example, sends the SQL and the bind parameters unmasked.
+SQL text is shown as your JDBC instrumentation records it, with any literal values. Bind
+parameters are recorded on a local run and in tests, and not on a deployment unless you set
+`peekaboot.tracing.bind-parameters.enabled=true`. Without them the Queries view shows each
+statement without its values. Masking applies to what Peekaboot shows. An application that also
+exports its traces, over OTLP for example, sends the SQL unmasked, and the bind parameters too
+where they are recorded.
 Request and response bodies are never captured.
 
 With tracing on, every response carries
@@ -76,23 +81,28 @@ No page can frame the dashboard.
 
 ## What the error page shows {#the-error-page}
 
-The error page shows every detail Spring Boot's `ErrorAttributes` has: the status, the request
-line, the exception class, its message and the full stack trace. The message and the stack
-trace are masked by value shape; the request line is shown as sent. Your
+With Peekaboot's guard on, on a local run or a deployment, the error page shows every visitor
+the status and the path only. The exception is in the request's trace on the dashboard. The dev
+toolbar still shows on your pages.
+
+With the guard off, the page shows every detail Spring Boot's `ErrorAttributes` has: the
+status, the request line, the exception class, its message and the full stack trace. The
+message and the stack trace are masked by value shape; the request line is shown as sent. Your
 `spring.web.error.include-*` settings do not limit it. Requests that ask for JSON get Spring
 Boot's normal error response instead.
 
 It is on for a local run and off for a deployment or a test. Which requests get the detail on a
 local run is under [who can reach Peekaboot](#who-can-reach-peekaboot).
 
-Turned on for a deployment, the page is outside Peekaboot's guard and Peekaboot logs a WARN
-about it. When it backs off for your own error page, and how `override` outranks that page, is
+Turned on for a deployment with the guard off, anyone who can reach the application sees the
+full detail, and Peekaboot logs a WARN about it. When it backs off for your own error page, and how `override` outranks that page, is
 on [Error page]({{ '/docs/error-page/' | relative_url }}).
 
 ## What stays in memory and what goes to disk {#what-peekaboot-writes-to-disk}
 
 Environment values and config values stay in memory. Peekaboot writes files only while
-`peekaboot.storage.enabled` is `true`, which is the default for a local run only. Traces and
+`peekaboot.storage.enabled` is `true`, which is the default for a local run only, or to a
+`peekaboot.security.credentials-file` you set, on a local run or a test. Traces and
 their log lines go to disk while storage and trace storage are on, as the table shows.
 
 {% include facts/storage-files.md %}
@@ -282,13 +292,11 @@ The credentials:
 {% include facts/guard-credentials.md %}
 
 <div class="pk-callout pk-callout--warning" markdown="1">
-On a deployment, storage is off by default, so the generated password is not saved and
-changes on every restart. The startup log says so. Keep it stable with one of these:
-
-- `peekaboot.security.password`, set from a secret
-- `peekaboot.storage.enabled=true` on a persistent home directory
-- `peekaboot.security.credentials-file` pointing at a persistent path, for example a mounted
-  volume in a container
+On a deployment, startup stops until `peekaboot.security.password` is set, for example from a
+secret or `PEEKABOOT_SECURITY_PASSWORD`. A password stored by an earlier run does not count.
+Peekaboot does not generate a password there, because it would print it to the application log.
+Or set `peekaboot.security.enabled=false` and protect `/peekaboot/**` with your own security.
+A generated password exists only on a local run or a test.
 </div>
 
 An agent or a script sends the same credentials with HTTP Basic, such as
