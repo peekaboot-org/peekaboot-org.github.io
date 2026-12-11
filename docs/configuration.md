@@ -1,6 +1,6 @@
 ---
 title: Configuration
-lead: When Peekaboot is on, every peekaboot.* property with its default, and what Peekaboot sets in your application.
+lead: The settings you're likely to change, when Peekaboot is on, and every peekaboot.* property with its default and what Peekaboot sets in your application.
 permalink: /docs/configuration/
 redirect_from:
   - /docs/how-activation-works/
@@ -8,6 +8,21 @@ redirect_from:
 ---
 
 Looking for a property? The tables start at [Properties](#properties).
+
+## Settings you're likely to change {#settings-youre-likely-to-change}
+
+These eight cover most setups. Every property is under [Properties](#properties).
+
+| Setting | Default | Change it when |
+|---|---|---|
+| [`peekaboot.enabled`](#peekaboot) | detected | `true` to run it on a deployment or in a test. `false` to keep it off a launch that counts as a [local run](#local-run). |
+| [`peekaboot.security.password`](#peekabootsecurity) | unset | Required on a deployment while the guard is on. Set it from a secret, as in [Quick start, on a server]({{ '/docs/quick-start/' | relative_url }}#on-a-server). |
+| [`peekaboot.security.enabled`](#peekabootsecurity) | detected | `true` on a local run lets other machines in after signing in. `false` on a deployment when your own security protects `/peekaboot/**`. |
+| [`peekaboot.dev-toolbar.enabled`](#peekaboot) | detected | `false` keeps the dashboard without the toolbar on your pages. |
+| [`peekaboot.storage.traces.enabled`](#peekabootstorage) | `true` | `false` keeps traces in memory only. On disk their SQL, logs and stack traces are unmasked. |
+| [`peekaboot.error-page.override`](#peekabooterrorpage) | `false` | `true` shows Peekaboot's error page in place of your own, typically in a local profile. |
+| [`peekaboot.unmasking.enabled`](#peekaboot) | `false` | `true` lets you reveal masked values. It needs a second opt-in, see [Security]({{ '/docs/security/' | relative_url }}#masking-opt-ins). |
+| [`peekaboot.tracing.slow-trace-threshold`](#peekaboottracing) | `1s` | Your requests are slower or faster than that by design. It decides the Slow bucket and the SLOW badge. |
 
 ## When Peekaboot is on {#when-peekaboot-is-on}
 

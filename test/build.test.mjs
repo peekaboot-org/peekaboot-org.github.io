@@ -345,6 +345,17 @@ test('the traces page explains the statement controls', () => {
     assert.deepEqual(missing, []);
 });
 
+test('every key the settings summary names has a reference row', () => {
+    const page = readFileSync(join(SITE_ROOT, 'docs', 'configuration.md'), 'utf8');
+    const summary = /\{#settings-youre-likely-to-change\}([\s\S]*?)\n## /.exec(page)?.[1] ?? '';
+    const keys = [...new Set([...summary.matchAll(/`(peekaboot\.[a-z0-9.-]+)/g)].map(([, key]) => key))];
+    const reference = page.slice(page.indexOf('{#properties}'));
+    const missing = keys.filter((key) => !reference.includes(`| \`${key}\` |`));
+
+    assert.ok(keys.length >= 8, `the settings summary names ${keys.length} keys, want 8`);
+    assert.deepEqual(missing, []);
+});
+
 test('the toolbar zoom is decorative', () => {
     const figure = mainContent('/').split('<figure').find((markup) => markup.includes('pk-zoomed-shot')) ?? '';
     const bars = [...figure.matchAll(/<img\b[^>]*toolbar-bar[^>]*>/g)].map(([tag]) => tag);

@@ -288,6 +288,14 @@ test('in-production says what happens on a deployment and what to set', async ()
         + `want one with ${checklistItems} or more`);
 });
 
+test('the configuration page leads with the settings people change', async () => {
+    const firstSections = await onPage('/docs/configuration/', {}, (page) => page
+        .locator('main h2')
+        .evaluateAll((headings) => headings.slice(0, 2).map((heading) => heading.id)));
+
+    assert.deepEqual(firstSections, ['settings-youre-likely-to-change', 'when-peekaboot-is-on']);
+});
+
 test('security sends the reader to the in-production checklist', async () => {
     const {links, lists} = await sectionUnder('/docs/security/', 'running-it-in-a-deployed-environment');
 
