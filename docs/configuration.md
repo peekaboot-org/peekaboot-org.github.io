@@ -64,7 +64,7 @@ needs Peekaboot turns it on:
 <div class="pk-callout pk-callout--warning" markdown="1">
 On a local run the dashboard and API have no authentication and answer [only the machine the
 application runs on]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot). On a
-deployment with `peekaboot.enabled=true`, Peekaboot's guard challenges every `/peekaboot/**`
+deployment with `peekaboot.enabled=true`, Peekaboot's guard asks for credentials on every `/peekaboot/**`
 request until you switch it off to use your own security. Before setting
 `peekaboot.enabled=true` anywhere other people can reach,
 read [Production use]({{ '/docs/in-production/' | relative_url }}) and

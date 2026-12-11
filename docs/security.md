@@ -33,7 +33,7 @@ What that means for access:
 - **Local run, toolbar and error page.** A browser request that fails gets the exception, its
   message and its full stack trace, on the failing URL. A request that does not pass the rule
   above gets the status and the path only, and no toolbar on any page.
-- **Deployment with `peekaboot.enabled=true`.** Peekaboot's HTTP Basic guard challenges every
+- **Deployment with `peekaboot.enabled=true`.** Peekaboot's HTTP Basic guard protects every
   `/peekaboot/**` request. Switch it off to use your own security. See [Peekaboot's
   guard](#peekaboots-guard).
 
@@ -273,7 +273,7 @@ If your application sends a `Content-Security-Policy`:
 
 <span id="if-nothing-else-secures-it"></span>On a deployment launch with
 `peekaboot.enabled=true`, Peekaboot arms an HTTP Basic guard (realm `Peekaboot`) on
-`/peekaboot/**`. It challenges every request, whatever else authenticated it.
+`/peekaboot/**`. It protects every request, whatever else authenticated it.
 
 {% include facts/guard-refusal.md %}
 
@@ -297,11 +297,11 @@ See [Agents]({{ '/docs/agents/' | relative_url }}#authentication).
 
 Rules to know:
 
-- The guard challenges even a user your own security already signed in. If your security also
+- The guard asks even a user your own security already signed in. If your security also
   reads the `Authorization` header, as HTTP Basic and bearer tokens do, the two lock each other
   out, so switch one off.
 - A VPN, an nginx basic-auth layer, an IP allowlist or an API gateway in front does not
-  satisfy the guard. It still challenges behind them.
+  satisfy the guard. It still asks for credentials behind them.
 - The guard is one HTTP Basic credential with no throttle on failed attempts. Rate-limit at the
   proxy in front of the application.
 - `security.properties` must be accessible to its owner only. Peekaboot ignores a file others

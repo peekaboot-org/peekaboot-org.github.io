@@ -6,8 +6,9 @@ permalink: /docs/dashboard/
 
 ## Open the dashboard {#open-the-dashboard}
 
-Open `/peekaboot` under your servlet context path, for example `http://localhost:8080/peekaboot`.
-It redirects to `/peekaboot/ui/dashboard/index.html`. The landing tab is Overview.
+Open `/peekaboot/` under your servlet context path, for example `http://localhost:8080/peekaboot/`.
+It redirects to `/peekaboot/ui/dashboard/index.html`. The landing tab is Overview. `/peekaboot`
+without the trailing slash redirects to `/peekaboot/`.
 
 The dashboard exists when all of these hold:
 

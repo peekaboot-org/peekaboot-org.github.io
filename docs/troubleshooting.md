@@ -205,8 +205,8 @@ shown]({{ '/docs/security/' | relative_url }}#masking-opt-ins).
 
 ## The dashboard returns 401 {#dashboard-401}
 
-**Cause:** Peekaboot runs on a deployment, so its HTTP Basic guard is on. It challenges
-every `/peekaboot/**` request, including one your own Spring Security chain signed in. A VPN,
+**Cause:** Peekaboot runs on a deployment, so its HTTP Basic guard is on. It asks for
+credentials on every `/peekaboot/**` request, including one your own Spring Security chain signed in. A VPN,
 a proxy or a gateway in front does not satisfy it.
 
 **Fix:** one of these.
@@ -241,13 +241,16 @@ from another machine gets a `403`, and so does one a tunnel or a reverse proxy r
 
 See [Security, who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
 
-## Users get a browser login dialog on application pages {#credential-dialog-on-toolbar-pages}
+## Signed-out visitors see a sign-in notice or a login dialog on application pages {#credential-dialog-on-toolbar-pages}
 
-**Cause:** `peekaboot.dev-toolbar.enabled: true` is set in a deployed environment. The toolbar's
-requests to `/peekaboot/api/**` get a `401` with an HTTP Basic challenge, and the browser asks
-for credentials on whatever page is open.
+**Cause:** `peekaboot.dev-toolbar.enabled: true` is set in a deployed environment. A visitor who has
+not signed in to Peekaboot sees the toolbar's "could not start" notice at the bottom of your
+application's pages. Over HTTPS or on `localhost`, no credential dialog opens on those pages. The
+dialog opens only at `/peekaboot/`, where the notice's link leads. Over plain HTTP to another
+host, the browser asks for credentials on every one of those pages.
 
-**Fix:** remove `peekaboot.dev-toolbar.enabled: true` from the deployment. It is off there by default. See [Configuration, when Peekaboot is on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on).
+**Fix:** remove `peekaboot.dev-toolbar.enabled: true` from the deployment. It is off there by default.
+If you keep the toolbar on, serve the application over HTTPS. See [Configuration, when Peekaboot is on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on).
 
 ## The generated password changes on every restart {#password-changes-on-restart}
 
