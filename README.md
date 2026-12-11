@@ -151,7 +151,7 @@ surviving page's front matter (`jekyll-redirect-from` is enabled in `_config.yml
 | --- | --- |
 | Any masking rule | `docs/security.md` |
 | A new or renamed property, or one of Peekaboot's defaults | `docs/configuration.md`, `docs/in-production.md` |
-| Activation conditions | `docs/configuration.md` (*When Peekaboot is on*), `docs/in-production.md`, `docs/quick-start.md`, `docs/configuration.md` (*Containers*), `_includes/facts/server-recipe.md`, `docs/security.md` |
+| Activation conditions | `docs/configuration.md` (*When Peekaboot is on*, *Containers*), `docs/in-production.md`, `docs/quick-start.md`, `docs/troubleshooting.md`, `_includes/facts/server-recipe.md`, `docs/security.md` |
 | An API endpoint or parameter | `docs/api.md`, `docs/agents.md`, `llms.txt`, `_includes/facts/guard-refusal.md`, `_includes/facts/insights-stream-cap.md` |
 | The guard's credentials, or what the API index lists | `_includes/facts/guard-credentials.md`, `_includes/facts/guard-needs-a-password.md`, `_includes/facts/generated-password.md`, `docs/agents.md`, `llms.txt` |
 | Whether bind values are recorded, and their export risk | `_includes/facts/bind-values.md`, `docs/security.md`, `docs/traces.md`, `docs/configuration.md`, `docs/in-production.md`, `docs/api.md` |

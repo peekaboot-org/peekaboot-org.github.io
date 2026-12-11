@@ -49,15 +49,32 @@ server]({{ '/docs/quick-start/' | relative_url }}#on-a-server).
   including DevTools restarts.
 - **Test:** a JUnit or Cucumber run, or the AOT processing step of a build.
 - **Deployment:** every other launch, such as `java -jar`, a war or a native image, and anything
-  in a container.
+  in a container, except a run from VS Code in a Dev Container or a GitHub Codespace, see
+  [below](#container-markers).
 
 ### Containers, devcontainers and Codespaces {#container-markers}
 
-Peekaboot detects Kubernetes, Docker and Podman containers, and a non-blank `container`
-environment variable. Inside one, everything is off by default.
+A container counts as a deployment, so Peekaboot is off there. An application you start from VS
+Code inside a Dev Container, or in a GitHub Codespace, is a local run instead, as long as it runs
+from your build output. It gets the [local run defaults](#when-peekaboot-is-on) and answers only
+requests from the container itself. Desktop VS Code's port forwarding reaches it as `localhost`,
+so the dashboard opens as usual.
 
-That includes VS Code Dev Containers and GitHub Codespaces. Turn the local features on in the
-devcontainer's own configuration:
+A request through a published port (`-p` or `appPort`) or a Codespaces `*.app.github.dev` address
+is refused. To open Peekaboot that way, set `peekaboot.security.enabled=true` and sign in, see
+[Security, who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot)
+and [A generated password]({{ '/docs/security/' | relative_url }}#generated-password).
+
+#### Recommended for development containers {#recommended-for-development-containers}
+
+An application in a container is a local run only where the environment variable
+`REMOTE_CONTAINERS=true` or `CODESPACES=true` is set and it runs from your build output. VS Code's
+Dev Containers and Codespaces set them, so there you set nothing.
+
+A launch that sets neither is a deployment. Examples are an application started by the container's
+entrypoint, `docker compose up` or a `docker exec` shell, and one in a Dev Container opened from
+Cursor, a JetBrains IDE or the devcontainer CLI. Turn the local features on in a profile file that
+only that container reads, so `application.yml` stays the same everywhere:
 
 ```yaml
 peekaboot:
@@ -72,6 +89,19 @@ peekaboot:
     bind-parameters:
       enabled: true
 ```
+
+Set the environment variable `PEEKABOOT_SECURITY_PASSWORD` in the container as well. Peekaboot's
+guard stays on and asks for that password, and the error page shows the status and path only.
+If your application's own Spring Security reads the `Authorization` header, read [Security,
+Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard) first.
+
+#### Recommended for production containers {#recommended-for-production-containers}
+
+Leave Peekaboot off, which is the default. To turn it on, use the recipe below and leave bind
+values off. Read [Production use]({{ '/docs/in-production/' | relative_url }}#before-you-turn-it-on)
+first.
+
+{% include facts/server-recipe.md %}
 
 ### Turning it on in tests {#turning-it-on-in-tests}
 

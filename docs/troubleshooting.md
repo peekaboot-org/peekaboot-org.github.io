@@ -9,7 +9,7 @@ permalink: /docs/troubleshooting/
 | Cause | Fix |
 |---|---|
 | Peekaboot is off. It is off by default for a deployment or a test. | Set `peekaboot.enabled=true` in `application.yml`, an environment variable or a system property. See [Configuration, when Peekaboot is on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on). |
-| You develop inside a devcontainer or GitHub Codespaces. Those count as containers. | Set `peekaboot.enabled=true`, `peekaboot.security.password` and the feature switches you want, such as `peekaboot.dev-toolbar.enabled`. See [Configuration, containers]({{ '/docs/configuration/' | relative_url }}#container-markers). |
+| The application runs in a container but was not started from VS Code in a Dev Container or a Codespace. That counts as a deployment. | Set `peekaboot.enabled=true`, `peekaboot.security.password` and the feature switches you want, such as `peekaboot.dev-toolbar.enabled`. See [Configuration, containers]({{ '/docs/configuration/' | relative_url }}#container-markers). |
 | The application sets `server.servlet.context-path`. | Open the dashboard under that path, for example `/my-app/peekaboot`. The `/peekaboot` part cannot be changed. |
 | The application sets `spring.mvc.servlet.path`. | Open the dashboard under that path, for example `/app/peekaboot/`. |
 | The application is reactive (WebFlux) or not a web application. | None. Peekaboot's dashboard needs a servlet web application. |
@@ -150,7 +150,7 @@ instead. See [Configuration, tracing]({{ '/docs/configuration/' | relative_url }
 | `peekaboot.dev-toolbar.enabled` is off. It is on only for a local run, and `peekaboot.enabled=true` does not switch it on. | Set `peekaboot.dev-toolbar.enabled: true` where you want the toolbar. |
 | The response is not HTML with a `</body>` tag. JSON responses and redirects never get a bar. | Open the request's trace on the Traces tab. Calls made from Swagger UI show in its bar. |
 | The HTML response is larger than 2 MiB, or the request is excluded, such as a static asset or an `X-Requested-With` request. | Open the request's trace on the Traces tab. See [Dev toolbar, pages that get the bar]({{ '/docs/dev-toolbar/' | relative_url }}#where-the-bar-appears). |
-| On a local run, the page was opened from another machine, or through a tunnel or a proxy. | See [The dashboard returns 403 on a local run](#dashboard-403). |
+| On a local run, the page was opened from another machine, or through a public tunnel such as ngrok or a reverse proxy. | See [The dashboard returns 403 on a local run](#dashboard-403). |
 
 ## The toolbar says "could not start" {#toolbar-could-not-start}
 
@@ -236,7 +236,10 @@ See [Security, securing the dashboard]({{ '/docs/security/' | relative_url }}#se
 ## The dashboard returns 403 on a local run {#dashboard-403}
 
 **Cause:** on a local run Peekaboot answers only the machine the application runs on. A request
-from another machine gets a `403`, and so does one a tunnel or a reverse proxy relays.
+from another machine gets a `403`, and so does one a public tunnel such as ngrok or a reverse
+proxy relays. So does
+one through a published container port or a Codespaces `*.app.github.dev` address, see
+[Configuration, containers]({{ '/docs/configuration/' | relative_url }}#container-markers).
 
 **Fix:** one of these.
 

@@ -70,9 +70,9 @@ Set `peekaboot.dev-toolbar.enabled: false` to turn the toolbar off and keep the 
 </div>
 
 <div class="pk-callout pk-callout--warning" markdown="1">
-A devcontainer counts as a container, so Peekaboot is off there. See [Configuration,
-containers]({{ '/docs/configuration/' | relative_url }}#container-markers) for the properties
-that turn it on.
+Started from VS Code in a Dev Container or in a Codespace, your app counts as a local run. Other
+container launches are deployments. See [Configuration,
+containers]({{ '/docs/configuration/' | relative_url }}#container-markers).
 </div>
 
 ## On a server {#on-a-server}

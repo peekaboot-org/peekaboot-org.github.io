@@ -71,7 +71,7 @@ const FACTS = [
     {
         file: 'server-recipe.md',
         phrase: 'Set the environment variable `PEEKABOOT_SECURITY_PASSWORD` from a secret.',
-        pages: ['/docs/quick-start/', '/docs/in-production/'],
+        pages: ['/docs/quick-start/', '/docs/in-production/', '/docs/configuration/'],
     },
     {
         file: 'generated-password.md',

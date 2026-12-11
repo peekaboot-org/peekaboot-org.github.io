@@ -10,7 +10,7 @@ leaves to a tracing backend.
 
 <span id="what-happens-on-a-deployment"></span><span id="what-happens-when-you-deploy"></span>A
 deployment is every launch that is neither a local run nor a test, such as `java -jar`, a war, a
-native image or anything in a container. Peekaboot is off there until you turn it on.
+native image or a container image. Peekaboot is off there until you turn it on.
 [Configuration, when Peekaboot is
 on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on) has what each switch does
 there.
