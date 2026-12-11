@@ -127,9 +127,21 @@ See [Traces, what gets recorded]({{ '/docs/traces/' | relative_url }}#what-gets-
 
 {% include facts/propagate-context.md %}
 
-Also check that `peekaboot.tracing.async` and `peekaboot.tracing.enabled` are not set to
+Also check that `peekaboot.tracing.async.enabled` and `peekaboot.tracing.enabled` are not set to
 `false`. See [Traces, background
 work]({{ '/docs/traces/' | relative_url }}#background-work).
+
+## Startup fails with "Failed to bind properties" {#old-tracing-switch}
+
+The report reads `Failed to bind properties under 'peekaboot.tracing.async'`, or the same under
+`peekaboot.tracing.event-listeners`.
+
+**Cause:** a setting still uses the old switch, `peekaboot.tracing.async=false` or
+`peekaboot.tracing.event-listeners=false`, in a properties file, as a system property or in its
+environment variable form. Each is a group now, so a plain value stops startup.
+
+**Fix:** use `peekaboot.tracing.async.enabled` or `peekaboot.tracing.event-listeners.enabled`
+instead. See [Configuration, tracing]({{ '/docs/configuration/' | relative_url }}#peekaboottracing).
 
 ## The toolbar does not appear {#toolbar-never-appears}
 
@@ -236,8 +248,11 @@ from another machine gets a `403`, and so does one a tunnel or a reverse proxy r
   ssh -L 8080:localhost:8080 <host>
   ```
 
-- Set `peekaboot.remote-access.enabled=true`. Anyone who can reach the port then reads the
-  dashboard without signing in.
+- Set `peekaboot.security.enabled=true`. Other machines then sign in. With storage on, only the
+  first start shows the username and the generated password in the startup log. The error page
+  shows the status and path only.
+  This does not work where your application's own Spring Security reads the `Authorization`
+  header, as HTTP Basic and bearer tokens do. The two lock each other out, so use the tunnel.
 
 See [Security, who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
 

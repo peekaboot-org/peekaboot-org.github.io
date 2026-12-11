@@ -104,7 +104,7 @@ no single parameter is.
 | `400` | A parameter the endpoint does not take, or one sent more than once. `detail` lists the parameters it takes, or `none`. | The parameter |
 | `404` | The store does not hold the [trace](#single-trace). | `null` |
 | `401` | [Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard) refused the request. | `null` |
-| `403` | A [local run]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot) refused a request that does not come from its own machine. `detail` names `peekaboot.remote-access.enabled`. | `null` |
+| `403` | A [local run]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot) refused a request that does not come from its own machine. `detail` names `peekaboot.security.enabled`. | `null` |
 | `503` | The [insights stream](#the-insights-endpoints) is at its subscriber cap. | `null` |
 
 {% include facts/guard-refusal.md %}
@@ -274,7 +274,7 @@ A row for an async task reports the task's own work. Its `buckets`, `counts.drop
 `reasons` lists the failing spans as `EXCEPTION`, then the server spans that answered with a
 5xx as `SERVER_ERROR`, each in tree order. The `ERROR` log lines follow as `ERROR_LOG`, in the
 order they were logged. Last comes `SLOW` when `durationMs` reached
-[`slow-trace-threshold-ms`]({{ '/docs/configuration/' | relative_url }}#peekaboottracing).
+[`slow-trace-threshold`]({{ '/docs/configuration/' | relative_url }}#peekaboottracing).
 
 `spanId` is the span a reason is about, the root span for `SLOW`. `detail` names the span's
 exception by its type and message on `EXCEPTION`, is the line's masked message on `ERROR_LOG`,
@@ -486,7 +486,7 @@ method and route pattern, busiest first:
 | `errorCount` | Those whose [outcome](#summary-fields) is `ERROR`. A 4xx alone is none. |
 | `p50Ms`, `p95Ms`, `maxMs` | The median, the 95th percentile and the longest of their `durationMs`. |
 | `latestErrorTraceId` | The newest request whose outcome is `ERROR`, `null` when none failed. |
-| `latestSlowTraceId` | The newest request that took at least `slow-trace-threshold-ms`, the one a `SLOW` reason names. `null` when none did. |
+| `latestSlowTraceId` | The newest request that took at least `slow-trace-threshold`, the one a `SLOW` reason names. `null` when none did. |
 | `issueCounts` | For each [issue type](#issue-fields), how many requests carry at least one issue of that type. Every type is named, `0` where no request has one. |
 
 Rows count the complete traces whose root is an HTTP request in the All bucket at the moment of
@@ -687,7 +687,7 @@ issue says `ms`.
 | `POOL_WAITING` | `error` | The most `db-pool.pending` | `pool-waiting` |
 | `SERVER_ERRORS` | `error` | `http-throughput.server-errors` as a share of `http-throughput.requests`, summed over the window | `server-errors-percent` |
 | `ERROR_LOGS` | `warning` | The lines logged at ERROR, from the `log-events.errors` rate | `error-logs` |
-| `SLOW_HTTP` | `warning` | The p95 of `http-latency.avg` | `peekaboot.tracing.slow-trace-threshold-ms` |
+| `SLOW_HTTP` | `warning` | The p95 of `http-latency.avg` | `peekaboot.tracing.slow-trace-threshold` |
 
 The thresholds without a prefix are `peekaboot.insights.problems.*`, under [Insights
 configuration]({{ '/docs/configuration/' | relative_url }}#peekabootinsights).

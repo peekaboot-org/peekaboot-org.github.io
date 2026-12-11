@@ -92,9 +92,9 @@ on, the default for a local run, the history is saved to disk and loaded at the 
 The downtime shows as a gap, and every start and stop appears as a restart marker, as on the
 [Lifecycle tab]({{ '/docs/dashboard/' | relative_url }}#lifecycle).
 
-History is written every minute (`persistence.interval`) and at shutdown, so a crash loses
+History is written every minute (`storage.insights.interval`) and at shutdown, so a crash loses
 at most that minute. Peekaboot starts empty when the saved file is older than
-`persistence.max-age` or your `levels` changed. See
+`storage.insights.max-age` or your `levels` changed. See
 [`peekaboot.storage`]({{ '/docs/configuration/' | relative_url }}#peekabootstorage) for where
 the file lives.
 
@@ -256,7 +256,7 @@ rules read the default panels' series, so a panel you switch off, or replace wit
 series, skips its rule. The tab does not show them.
 The thresholds are
 [`peekaboot.insights.problems.*`]({{ '/docs/configuration/' | relative_url }}#peekabootinsights),
-and slow latency is `peekaboot.tracing.slow-trace-threshold-ms`.
+and slow latency is `peekaboot.tracing.slow-trace-threshold`.
 [Agents, read health over time]({{ '/docs/agents/' | relative_url }}#health-over-time) reads the
 problems with `curl`.
 

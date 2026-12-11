@@ -62,7 +62,8 @@ curl -s http://localhost:8080/peekaboot/api | jq
 
 On a [local run]({{ '/docs/configuration/' | relative_url }}#local-run) the API needs no
 credentials and answers only the machine the application runs on. An agent on another host
-needs an SSH tunnel to that machine or `peekaboot.remote-access.enabled=true`. See [Security,
+needs an SSH tunnel to that machine, or Peekaboot's guard on (`peekaboot.security.enabled=true`)
+and its credentials. See [Security,
 who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
 
 Where [Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard) is armed,

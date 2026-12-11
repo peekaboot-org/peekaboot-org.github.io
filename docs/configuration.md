@@ -99,7 +99,7 @@ These switches turn on only with `true`, in any case:
 `peekaboot.enabled`, `peekaboot.dev-toolbar.enabled`, `peekaboot.storage.enabled`,
 `peekaboot.storage.traces.enabled`, `peekaboot.error-page.enabled`,
 `peekaboot.security.enabled`, `peekaboot.lifecycle.enabled`,
-`peekaboot.tracing.enabled`, `peekaboot.tracing.async`, `peekaboot.tracing.event-listeners`,
+`peekaboot.tracing.enabled`, `peekaboot.tracing.async.enabled`, `peekaboot.tracing.event-listeners.enabled`,
 `peekaboot.tracing.bind-parameters.enabled`,
 `peekaboot.insights.enabled`.
 
@@ -139,8 +139,11 @@ The names are matched in any case. The default holds `X-Forwarded-For`, `X-Real-
 | `peekaboot.storage.traces.enabled` | `true` | Whether traces, their logs and the error digest survive a restart while storage is on. `false` keeps them in memory only. |
 | `peekaboot.storage.traces.flush-interval` | `1s` | How often trace data is written out. A crash usually loses the last interval. |
 | `peekaboot.storage.traces.max-journal-size` | `64MB` | The journal size, counted in characters, past which it is compacted. |
+| `peekaboot.storage.insights.interval` | `1m` | How often the insights history is written to `insights.snapshot`. A crash loses at most this much. No effect while storage is off. |
+| `peekaboot.storage.insights.max-age` | the coarsest level's span (30 days) | The oldest snapshot that is still loaded at startup. |
 
-Zero or a negative `flush-interval` or `max-journal-size` stops startup.
+Zero or a negative `flush-interval`, `max-journal-size`, `insights.interval` or `insights.max-age`
+stops startup. So does an `insights.interval` that is not a whole number of milliseconds, such as `500us`.
 
 The default directory sits outside your project, so it survives `mvn clean`.
 `<groupId>.<artifactId>` comes from `build-info.properties`, which the Spring Boot Maven plugin's
@@ -168,17 +171,8 @@ empty. A failed write logs one warning and Peekaboot carries on in memory.
 | `peekaboot.security.password` | unset | A fixed password. Nothing is generated or written to disk. Required on a deployment while the guard is on. |
 | `peekaboot.security.credentials-file` | `security.properties` in the storage directory | Where the generated password's hash is stored, on a local run or a test. A path you set is written even while storage is off. Readable by its owner only. |
 
-The username and password rules, and how to keep a generated password across restarts, are under
+<span id="peekabootremoteaccess"></span>The username and password rules, and how to keep a generated password across restarts, are under
 [Security, Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard).
-
-### Remote access {#peekabootremoteaccess}
-
-| Property | Default | Effect |
-|---|---|---|
-| `peekaboot.remote-access.enabled` | `false` | Lets clients other than this machine reach Peekaboot on a local run. Without effect once the guard is armed or on a deployment. |
-
-What a local run answers without it is under [Security, who can reach
-Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
 
 ### Error page {#peekabooterrorpage}
 
@@ -238,19 +232,20 @@ See [API, health]({{ '/docs/api/' | relative_url }}#health).
 | Property | Default | Effect |
 |---|---|---|
 | `peekaboot.tracing.enabled` | `true` | Whether the in-memory trace store exists, and with it the capture of each request's headers, parameters, resolved controller and log lines. Request and response bodies are not captured. |
-| `peekaboot.tracing.async` | `true` | Records a span for each task run on one of Spring's task executors. The span fails when the task throws. Needs `spring.task.execution.propagate-context`, see [Traces, background work]({{ '/docs/traces/' | relative_url }}#background-work). |
-| `peekaboot.tracing.event-listeners` | `true` | Records a span for each call of an `@EventListener` method. An `@Async` listener also needs `spring.task.execution.propagate-context`. See [Traces, event listeners]({{ '/docs/traces/' | relative_url }}#event-listeners). |
+| `peekaboot.tracing.async.enabled` | `true` | Records a span for each task run on one of Spring's task executors. The span fails when the task throws. Needs `spring.task.execution.propagate-context`, see [Traces, background work]({{ '/docs/traces/' | relative_url }}#background-work). |
+| `peekaboot.tracing.event-listeners.enabled` | `true` | Records a span for each call of an `@EventListener` method. An `@Async` listener also needs `spring.task.execution.propagate-context`. See [Traces, event listeners]({{ '/docs/traces/' | relative_url }}#event-listeners). |
 | `peekaboot.tracing.bind-parameters.enabled` | detected | Records the values of a statement's bind parameters. On for a local run and a test, off for a deployment. Off, the Queries view shows each statement without its values. Where on, an application that exports its traces sends the values unmasked. |
 | `peekaboot.tracing.max-traces` | `1000` | Traces kept in the All bucket, oldest evicted first. |
 | `peekaboot.tracing.max-spans-per-trace` | `500` | Spans kept per trace, oldest dropped past it. The trace counts them in `droppedSpans` and shows a `TRUNCATED` badge. |
 | `peekaboot.tracing.max-error-traces` | `100` | Traces kept in the Errors bucket. |
 | `peekaboot.tracing.max-slow-traces` | `100` | Traces kept in the Slow bucket. |
-| `peekaboot.tracing.slow-trace-threshold-ms` | `1000` | Duration in milliseconds, background async work excluded, at or above which a trace enters the Slow bucket and shows a SLOW badge. |
+| `peekaboot.tracing.slow-trace-threshold` | `1s` | Duration, background async work excluded, at or above which a trace enters the Slow bucket and shows a SLOW badge. |
 | `peekaboot.tracing.max-logs-per-trace` | `500` | Log entries kept per trace. |
 | `peekaboot.tracing.max-untraced-logs` | `1000` | Log lines written outside any trace that are kept for the [log search]({{ '/docs/api/' | relative_url }}#log-search), oldest dropped first. |
 
 `max-traces` and `max-spans-per-trace` must be at least `1`. For the other limits `0` keeps none.
-A value below the minimum stops startup.
+A value below the minimum stops startup. `slow-trace-threshold` follows the rule for the
+[issue thresholds](#issue-thresholds).
 
 See [Traces, buckets, limits and memory]({{ '/docs/traces/' | relative_url }}#the-three-buckets)
 for the worst case.
@@ -262,16 +257,19 @@ These decide the issues on a trace's spans. They do not change what is captured.
 
 | Property | Default | Effect |
 |---|---|---|
-| `peekaboot.tracing.slow-span-threshold-ms` | `100` | A span whose self time is at or above this gets SLOW. |
-| `peekaboot.tracing.very-slow-span-threshold-ms` | `500` | At or above this a span's self time gets VERY_SLOW instead of SLOW. |
-| `peekaboot.tracing.slow-query-threshold-ms` | `50` | A database query at or above this gets SLOW_QUERY and a SLOW label in the Queries tab. |
+| `peekaboot.tracing.slow-span-threshold` | `100ms` | A span whose self time is at or above this gets SLOW. |
+| `peekaboot.tracing.very-slow-span-threshold` | `500ms` | At or above this a span's self time gets VERY_SLOW instead of SLOW. |
+| `peekaboot.tracing.slow-query-threshold` | `50ms` | A database query at or above this gets SLOW_QUERY and a SLOW label in the Queries tab. |
 | `peekaboot.tracing.repeated-query-threshold` | `5` | A span that runs the same statement, literals ignored, this many times or more gets REPEATED_QUERY. At least `2`; a lower value stops startup. |
+
+A bare number is milliseconds. Each threshold must be at least 1ms, and `very-slow-span-threshold`
+at least `slow-span-threshold`; anything else stops startup.
 
 ### Insights {#peekabootinsights}
 
 Which metrics the collector samples comes from a YAML file, see
 [Insights]({{ '/docs/insights/' | relative_url }}#configuring-panels). Whether the history
-survives a restart is [`peekaboot.storage.enabled`](#peekabootstorage).
+survives a restart is set under [Storage](#peekabootstorage).
 
 | Property | Default | Effect |
 |---|---|---|
@@ -279,8 +277,6 @@ survives a restart is [`peekaboot.storage.enabled`](#peekabootstorage).
 | `peekaboot.insights.levels[n].interval` | `10s`, `1m`, `1h` | The sampling tick (level 0) and each coarser aggregation window. At most 16 levels. |
 | `peekaboot.insights.levels[n].size` | `90`, `1440`, `720` | Entries kept per series at that level, at most 1,000,000. `interval` &times; `size` is how far back the charts reach. |
 | `peekaboot.insights.config-location` | unset, so `peekaboot-insights.yml` on the classpath root | A Spring resource location for the panel file, merged over Peekaboot's bundled panels. A location that names nothing stops startup. |
-| `peekaboot.insights.persistence.interval` | `1m` | How often the history is written to `insights.snapshot`. A crash loses at most this much. No effect while storage is off. |
-| `peekaboot.insights.persistence.max-age` | the coarsest level's span (30 days) | The oldest snapshot that is still loaded at startup. |
 | `peekaboot.insights.problems.cpu-high-percent` | `80` | [`CPU_HIGH`]({{ '/docs/api/' | relative_url }}#problems): the median process CPU, in percent. |
 | `peekaboot.insights.problems.gc-overhead-percent` | `10` | `GC_OVERHEAD`: the median share of CPU time spent collecting garbage, in percent. |
 | `peekaboot.insights.problems.heap-near-max-percent` | `90` | `HEAP_NEAR_MAX`: the median heap in use as a share of its maximum, in percent. |

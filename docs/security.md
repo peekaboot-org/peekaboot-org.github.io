@@ -8,9 +8,7 @@ permalink: /docs/security/
 On a [local run]({{ '/docs/configuration/' | relative_url }}#local-run) Peekaboot's guard is
 off, and Peekaboot answers only the machine it runs on. Anyone on that machine reads everything
 under `/peekaboot/**` without signing in: configuration, environment values, health, logs,
-migrations and full request traces. With `peekaboot.remote-access.enabled=true`, so does anyone
-who can reach your application's port. If other people use that machine or can reach that
-port, secure `/peekaboot/**` first or turn Peekaboot off.
+migrations and full request traces. If other people use that machine, secure `/peekaboot/**` first or turn Peekaboot off.
 </div>
 
 ## Who can reach Peekaboot, and when it is on {#who-can-reach-peekaboot}
@@ -23,13 +21,14 @@ What that means for access:
 
 - **Local run.** Peekaboot answers only the machine it runs on, without authentication. Every
   other request gets a `403` with a [problem body]({{ '/docs/api/' | relative_url }}#errors)
-  that names `peekaboot.remote-access.enabled`.
-- **Local run with `server.forward-headers-strategy=native`.** Another machine can pass that rule
-  with forged forwarding headers. Leave that strategy out, bind the application with `server.address=127.0.0.1`, or arm [Peekaboot's
-  guard](#peekaboots-guard).
-- **Local run with `peekaboot.remote-access.enabled=true`.** Anyone who can reach the port reads
-  `/peekaboot/**` without signing in, and Peekaboot logs a WARN at startup. To let other machines
-  in behind a login, set `peekaboot.security.enabled=true` instead.
+  that names `peekaboot.security.enabled`.
+- **Local run with forwarding headers trusted by the server.** That is `server.request.header.forwarded.strategy=web-server`
+  on Spring Boot 4.2 and `server.forward-headers-strategy=native` on Boot 4.1. Another machine can
+  pass that rule with forged forwarding headers. Leave that strategy out, bind the application
+  with `server.address=127.0.0.1`, or arm [Peekaboot's guard](#peekaboots-guard).
+- **Local run with `peekaboot.security.enabled=true`.** Other machines reach Peekaboot after
+  signing in with Peekaboot's credentials. The error page shows every visitor the status and path
+  only.
 - **Local run, toolbar and error page.** A browser request that fails gets the exception, its
   message and its full stack trace, on the failing URL, unless Peekaboot's guard is on. Then
   every visitor gets the status and the path only. A request that does not pass the rule
@@ -257,6 +256,11 @@ declaring any `SecurityFilterChain` switches off Spring Boot's default chain, so
 every request outside `/peekaboot/**`.
 
 Replace `httpBasic` with whatever your application uses: form login, OAuth2, a gateway header.
+If your application's own Spring Security reads the `Authorization` header, as HTTP Basic and
+bearer tokens do, a local run is the exception. Peekaboot's guard and that chain lock each other
+out, so turning the guard on does not open the dashboard to another machine. Use an SSH tunnel to
+the machine's own `localhost` there.
+
 Use `.authenticated()` instead of `.hasRole(...)` only if every signed-in user may read
 everything listed under [What the dashboard and API show](#what-the-dashboard-and-api-expose).
 

@@ -51,7 +51,8 @@ Peekaboot logs once the application is ready. See
 [Configuration]({{ '/docs/configuration/' | relative_url }}#the-urls-in-the-summary).
 
 The dashboard opens from the machine the application runs on. From another machine, use an SSH
-tunnel or set `peekaboot.remote-access.enabled=true`.
+tunnel, or set `peekaboot.security.enabled=true` and sign in. The sign-in does not work with
+Spring Security that reads the `Authorization` header, so use the tunnel there.
 [Troubleshooting]({{ '/docs/troubleshooting/' | relative_url }}#dashboard-403) shows both, and
 [Security]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot) has the rule.
 

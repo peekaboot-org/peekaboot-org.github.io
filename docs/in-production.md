@@ -27,7 +27,7 @@ switch.
 | Startup and shutdown summaries | None | Logged |
 
 A [local run]({{ '/docs/configuration/' | relative_url }}#local-run) answers only the machine
-it runs on, even on a server, unless `peekaboot.remote-access.enabled=true` opens it. See
+it runs on, even on a server. See
 [Security, who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
 
 ## Before you turn it on {#before-you-turn-it-on}
@@ -78,8 +78,8 @@ It also adds these while `peekaboot.enabled` and `peekaboot.tracing.enabled` are
 | Change | Effect |
 |---|---|
 | Handler and view spans | A span around each controller method and each rendered view, sent to every exporter |
-| Async task spans | A span around each task a Spring task executor runs inside a trace, sent to every exporter. Turn off with `peekaboot.tracing.async=false`. |
-| Event listener spans | A span around each `@EventListener` call inside a trace, sent to every exporter. Listener beans become proxies. Turn off with `peekaboot.tracing.event-listeners=false`. |
+| Async task spans | A span around each task a Spring task executor runs inside a trace, sent to every exporter. Turn off with `peekaboot.tracing.async.enabled=false`. |
+| Event listener spans | A span around each `@EventListener` call inside a trace, sent to every exporter. Listener beans become proxies. Turn off with `peekaboot.tracing.event-listeners.enabled=false`. |
 | Bind values on query spans | Not recorded on a deployment. With `peekaboot.tracing.bind-parameters.enabled=true` they are recorded, and an exporter of yours receives them unmasked. |
 | Database product on query spans | Each query span sent to your exporters carries `peekaboot.db.product`, such as `H2` or `POSTGRESQL`, where the JDBC URL names a product Peekaboot knows. The `jdbc.query` metric does not carry it. |
 | HTML response buffering | With the dev toolbar on, `text/html` responses are buffered up to 2 MiB so the toolbar can be injected. Larger pages stream through without it. |

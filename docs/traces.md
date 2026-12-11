@@ -65,8 +65,8 @@ these spans too.
 | `async task` | A task run on one of Spring's task executors, see [background work](#background-work) |
 | `<Class>#<method>` | An event listener method, see [event listeners](#event-listeners) |
 
-`peekaboot.tracing.async=false` turns off the async span alone, and
-`peekaboot.tracing.event-listeners=false` the listener spans. `peekaboot.tracing.enabled=false`
+`peekaboot.tracing.async.enabled=false` turns off the async span alone, and
+`peekaboot.tracing.event-listeners.enabled=false` the listener spans. `peekaboot.tracing.enabled=false`
 removes all four.
 
 ## Background work {#background-work}
@@ -156,7 +156,7 @@ tabs and opens on Spans.
 **Queries** lists the SQL the trace ran, one row per statement.
 
 - Each row names the database and DataSource the statement ran on, and shows its duration and
-  row count. A query at or above `peekaboot.tracing.slow-query-threshold-ms` (default 50ms) is
+  row count. A query at or above `peekaboot.tracing.slow-query-threshold` (default 50ms) is
   marked SLOW.
 - Formatted lays the SQL out over several lines. It needs Hibernate on the classpath.
 - Bind parameters are listed under the statement, masked like the SQL. They are recorded on a
@@ -200,9 +200,9 @@ An issue marks one span in the tree. The thresholds live under `peekaboot.tracin
 
 | Issue | Raised when | Property (default) | Severity |
 |---|---|---|---|
-| VERY_SLOW | The span's self time, its duration minus the time its child spans cover, reaches the threshold | `very-slow-span-threshold-ms` (500) | Error |
-| SLOW | The span's self time reaches the threshold, and it is not VERY_SLOW | `slow-span-threshold-ms` (100) | Warning |
-| SLOW_QUERY | A query's duration reaches the threshold | `slow-query-threshold-ms` (50) | Warning |
+| VERY_SLOW | The span's self time, its duration minus the time its child spans cover, reaches the threshold | `very-slow-span-threshold` (500ms) | Error |
+| SLOW | The span's self time reaches the threshold, and it is not VERY_SLOW | `slow-span-threshold` (100ms) | Warning |
+| SLOW_QUERY | A query's duration reaches the threshold | `slow-query-threshold` (50ms) | Warning |
 | REPEATED_QUERY | The span's direct children run the same statement, literals ignored, this many times or more | `repeated-query-threshold` (5) | Warning |
 | CLIENT_ERROR | The request was answered with a 4xx | none | Warning |
 
@@ -223,7 +223,7 @@ Every trace is in All. A trace that qualifies is also in Errors, Slow, or both.
 |---|---|---|
 | All | Every trace | `peekaboot.tracing.max-traces` (1000) |
 | Errors | Traces with an errored span, a 5xx answer or an `ERROR` log line | `peekaboot.tracing.max-error-traces` (100) |
-| Slow | Traces whose duration, [background work](#background-work) excluded, reaches `peekaboot.tracing.slow-trace-threshold-ms` (1000) | `peekaboot.tracing.max-slow-traces` (100) |
+| Slow | Traces whose duration, [background work](#background-work) excluded, reaches `peekaboot.tracing.slow-trace-threshold` (1s) | `peekaboot.tracing.max-slow-traces` (100) |
 
 A full bucket drops the trace it admitted first. The buckets evict independently, so a trace can
 stay under Errors or Slow after it has left All. Nothing expires on a timer.
@@ -268,7 +268,7 @@ application stopped reads INTERRUPTED. One running instance writes a storage dir
 {% include screenshot.html name="dashboard-traces" %}
 
 The SLOW badge on a row means the trace's duration, background work excluded, reached
-`slow-trace-threshold-ms` (1000ms), the rule the Slow bucket admits by. A slow span inside a
+`slow-trace-threshold` (1s), the rule the Slow bucket admits by. A slow span inside a
 quick request shows as that span's own SLOW or VERY_SLOW issue in the Spans tab. A trace with an
 error shows the ERROR badge instead of SLOW.
 
