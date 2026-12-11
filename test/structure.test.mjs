@@ -41,6 +41,7 @@ const LEGACY_ANCHORS = [
     ['/docs/security/', 'if-nothing-else-secures-it'],
     ['/docs/api/', 'what-insights-adds'],
     ['/docs/insights/', 'when-the-tab-isnt-there'],
+    ['/docs/quick-start/', 'turn-it-on-outside-a-local-run'],
 ];
 
 // Headings that were reworded, with the id that matches the new wording.

@@ -74,10 +74,20 @@ containers]({{ '/docs/configuration/' | relative_url }}#container-markers) for t
 that turn it on.
 </div>
 
-## Turn it on outside a local run {#turn-it-on-outside-a-local-run}
+## On a server {#on-a-server}
 
-Peekaboot is off for a deployment or a test until you set `peekaboot.enabled=true`. See
-[Configuration]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on) and, before you
-do it anywhere shared, [Production use]({{ '/docs/in-production/' | relative_url }}). That page
-also covers keeping the starter out of the production artifact and what it puts on the
-classpath.
+<span id="turn-it-on-outside-a-local-run"></span>Peekaboot is off on a deployment until you turn
+it on, and its guard then needs a password. The recipe does both:
+
+{% include facts/server-recipe.md %}
+
+Let only trusted networks reach `/peekaboot/**`, and serve the application over HTTPS, because the
+password travels with every request.
+
+While Peekaboot is on, it sets `management.tracing.sampling.probability` to `1.0`, so an
+application that exports traces exports every request. Set it yourself to keep your own rate.
+
+[Configuration, when Peekaboot is on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on)
+has every switch a deployment changes. Before you do it anywhere shared, read [Production
+use]({{ '/docs/in-production/' | relative_url }}#before-you-turn-it-on). It also covers keeping
+the starter out of the production artifact.

@@ -53,6 +53,11 @@ const FACTS = [
         phrase: '138,960',
         pages: ['/docs/insights/', '/docs/in-production/'],
     },
+    {
+        file: 'server-recipe.md',
+        phrase: 'Set the environment variable `PEEKABOOT_SECURITY_PASSWORD` from a secret.',
+        pages: ['/docs/quick-start/'],
+    },
 ];
 
 function builtText(name) {
