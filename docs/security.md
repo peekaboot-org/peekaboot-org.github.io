@@ -35,9 +35,8 @@ What that means for access:
   request does not pass the rule above, it gets the status and the path only. Without the guard,
   a request that fails the rule above also gets no toolbar on any page.
 - **Deployment with `peekaboot.enabled=true`.** Peekaboot's HTTP Basic guard protects every
-  `/peekaboot/**` request, and startup stops until you set `peekaboot.security.password`.
-  Switch the guard off to use your own security. See [Peekaboot's
-  guard](#peekaboots-guard).
+  `/peekaboot/**` request and needs a password. Switch the guard off to use your own security.
+  See [Peekaboot's guard](#peekaboots-guard).
 
 ## What the dashboard and API show {#what-the-dashboard-and-api-expose}
 
@@ -64,12 +63,11 @@ This is the complete list. Anyone who can reach `/peekaboot/**` can read all of 
 | Request and response headers, query and form parameters, resolved controller | Traces tab, toolbar | Headers and parameters by key and by value shape, and client-address headers such as `X-Forwarded-For` by name. A value over 4,096 characters is cut. |
 | The message and stack trace of every log event, inside a trace or not, and the names of its logger and thread | Logs tab of a trace, `/peekaboot/api/logs` | Message and stack trace by value shape only. Logger and thread names are shown as is. |
 
-SQL text is shown as your JDBC instrumentation records it, with any literal values. Bind
-parameters are recorded on a local run and in tests, and not on a deployment unless you set
-`peekaboot.tracing.bind-parameters.enabled=true`. Without them the Queries view shows each
-statement without its values. Masking applies to what Peekaboot shows. An application that also
-exports its traces, over OTLP for example, sends the SQL unmasked, and the bind parameters too
-where they are recorded.
+SQL text is shown as your JDBC instrumentation records it, with any literal values. Masking
+applies to what Peekaboot shows.
+
+{% include facts/bind-values.md %}
+
 Request and response bodies are never captured.
 
 With tracing on, every response carries
@@ -256,12 +254,12 @@ Give the Peekaboot chain `securityMatcher("/peekaboot/**")` and
 declaring any `SecurityFilterChain` switches off Spring Boot's default chain, so add one for
 every request outside `/peekaboot/**`.
 
-Replace `httpBasic` with whatever your application uses: form login, OAuth2, a gateway header.
-If your application's own Spring Security reads the `Authorization` header, as HTTP Basic and
-bearer tokens do, a local run is the exception. Peekaboot's guard and that chain lock each other
-out, so turning the guard on does not open the dashboard to another machine. Use an SSH tunnel to
-the machine's own `localhost` there.
+On a local run Peekaboot still answers only this machine, even behind your own chain. If that
+chain reads the `Authorization` header, [the guard locks it out](#guard-lockout), so turning the
+guard on does not open the dashboard to another machine. Use an SSH tunnel to the machine's own
+`localhost` instead.
 
+Replace `httpBasic` with whatever your application uses: form login, OAuth2, a gateway header.
 Use `.authenticated()` instead of `.hasRole(...)` only if every signed-in user may read
 everything listed under [What the dashboard and API show](#what-the-dashboard-and-api-expose).
 
@@ -298,11 +296,7 @@ The credentials:
 {% include facts/guard-credentials.md %}
 
 <div class="pk-callout pk-callout--warning" markdown="1">
-On a deployment, startup stops until `peekaboot.security.password` is set, for example from a
-secret or `PEEKABOOT_SECURITY_PASSWORD`. A password stored by an earlier run does not count.
-Peekaboot does not generate a password there, because it would print it to the application log.
-Or set `peekaboot.security.enabled=false` and protect `/peekaboot/**` with your own security.
-A generated password exists only on a local run or a test.
+{% include facts/guard-needs-a-password.md %}
 </div>
 
 An agent or a script sends the same credentials with HTTP Basic, such as
@@ -311,20 +305,21 @@ See [Agents]({{ '/docs/agents/' | relative_url }}#authentication).
 
 Rules to know:
 
-- The guard asks even a user your own security already signed in. If your security also
-  reads the `Authorization` header, as HTTP Basic and bearer tokens do, the two lock each other
-  out, so switch one off.
+- The guard asks even a user your own security already signed in.
+- <span id="guard-lockout"></span>{% include facts/guard-lockout.md -%}
 - A VPN, an nginx basic-auth layer, an IP allowlist or an API gateway in front does not
   satisfy the guard. It still asks for credentials behind them.
 - The guard is one HTTP Basic credential with no throttle on failed attempts. Rate-limit at the
   proxy in front of the application.
-- `security.properties` must be accessible to its owner only. Peekaboot ignores a file others
-  can access and generates a new password.
 - `peekaboot.security.enabled=false` turns the guard off. Your own security must then
   authenticate `/peekaboot/**`.
 
 The guard has one flat credential and no roles. For roles, switch it off and use the
 [`SecurityFilterChain`](#securing-the-dashboard) above.
+
+#### A generated password {#generated-password}
+
+{% include facts/generated-password.md %}
 
 ## Running it on a shared or deployed server {#running-it-in-a-deployed-environment}
 

@@ -14,6 +14,21 @@ const FACTS = [
         pages: ['/docs/security/', '/docs/agents/'],
     },
     {
+        file: 'guard-needs-a-password.md',
+        phrase: 'startup stops until `peekaboot.security.password` is set',
+        pages: ['/docs/security/', '/docs/troubleshooting/'],
+    },
+    {
+        file: 'guard-lockout.md',
+        phrase: 'lock each other out',
+        pages: ['/docs/security/'],
+    },
+    {
+        file: 'bind-values.md',
+        phrase: 'sends the SQL and any recorded values unmasked',
+        pages: ['/docs/security/', '/docs/traces/'],
+    },
+    {
         file: 'guard-refusal.md',
         phrase: 'An include cannot set the status',
         pages: ['/docs/security/', '/docs/api/'],
@@ -57,6 +72,11 @@ const FACTS = [
         file: 'server-recipe.md',
         phrase: 'Set the environment variable `PEEKABOOT_SECURITY_PASSWORD` from a secret.',
         pages: ['/docs/quick-start/', '/docs/in-production/'],
+    },
+    {
+        file: 'generated-password.md',
+        phrase: 'Password: unchanged since',
+        pages: ['/docs/security/', '/docs/troubleshooting/'],
     },
 ];
 

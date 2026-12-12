@@ -226,12 +226,10 @@ not satisfy it.
 
 - Use the username and the password you set in `peekaboot.security.password`. A deployment
   has no generated password. On a local run or a test, use the generated one from the
-  `Peekaboot Security` block in the startup log. With storage on, only the first start prints
-  it. Later starts print `Password: unchanged since <date>`. If nobody kept it, delete the
-  credentials file named on that line and restart for a new one.
-- Set `peekaboot.security.enabled=false` where your own security protects the dashboard. If
-  that security also uses the `Authorization` header, as HTTP Basic and bearer tokens do, the
-  two lock each other out.
+  `Peekaboot Security` block in the startup log. If it is gone, see
+  [The generated password is gone or changes](#password-changes-on-restart).
+- Set `peekaboot.security.enabled=false` where your own security protects the dashboard. If that
+  security reads the `Authorization` header, see [the lockout]({{ '/docs/security/' | relative_url }}#guard-lockout).
 
 See [Security, securing the dashboard]({{ '/docs/security/' | relative_url }}#securing-the-dashboard).
 
@@ -249,11 +247,10 @@ from another machine gets a `403`, and so does one a tunnel or a reverse proxy r
   ssh -L 8080:localhost:8080 <host>
   ```
 
-- Set `peekaboot.security.enabled=true`. Other machines then sign in. With storage on, only the
-  first start shows the username and the generated password in the startup log. The error page
-  shows the status and path only.
-  This does not work where your application's own Spring Security reads the `Authorization`
-  header, as HTTP Basic and bearer tokens do. The two lock each other out, so use the tunnel.
+- Set `peekaboot.security.enabled=true`. Other machines then sign in with the credentials in the
+  startup log, see [A generated password]({{ '/docs/security/' | relative_url }}#generated-password).
+  Where your application's own security reads the `Authorization` header, [the guard locks it
+  out]({{ '/docs/security/' | relative_url }}#guard-lockout), so use the tunnel.
 
 See [Security, who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
 
@@ -271,36 +268,28 @@ If you keep the toolbar on, serve the application over HTTPS. See [Configuration
 
 ## Startup refuses without a guard password {#guard-needs-a-password}
 
-**Cause:** Peekaboot is on in a deployment and its guard is on, and no password is set. Peekaboot
-does not generate one there, because it would print it to the application log. A password stored
-by an earlier run does not count.
+**Cause:** Peekaboot's guard is on and has no usable password.
 
-**Fix:** one of these.
+**Fix:**
 
-- Set `peekaboot.security.password`, for example from a secret or the environment variable
-  `PEEKABOOT_SECURITY_PASSWORD`. A blank value counts as not set.
-- Set `peekaboot.security.enabled=false` and protect `/peekaboot/**` with your own security.
+{% include facts/guard-needs-a-password.md %}
 
 See [Security, Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard).
 
-## The generated password changes on every restart {#password-changes-on-restart}
+## The generated password is gone or changes {#password-changes-on-restart}
 
-A generated password exists only on a local run or a test. On a deployment, set
-`peekaboot.security.password`.
+**Cause:** Peekaboot did not keep it.
 
-**Cause:** one of these.
+{% include facts/generated-password.md %}
 
-- `peekaboot.storage.enabled` is `false`, as it is for a test. The generated password is not
-  saved.
-- The log says `another running instance writes to <dir>`. See
-  [History is not saved although storage is on](#second-instance).
+A log line `another running instance writes to <dir>` also stops it being saved. See
+[History is not saved although storage is on](#second-instance).
 
 **Fix:** one of these.
 
-- Set `peekaboot.storage.enabled=true` to keep the password across restarts.
-- Set `peekaboot.security.password` to your own.
-- Set `peekaboot.security.credentials-file` to a path. Peekaboot writes the credentials there
-  even with storage off.
+- Set `peekaboot.security.password`. It replaces the generated one and never changes.
+- Set `peekaboot.storage.enabled=true`.
+- Set `peekaboot.security.credentials-file` to a path.
 
 See [Configuration, `peekaboot.security`]({{ '/docs/configuration/' | relative_url }}#peekabootsecurity).
 

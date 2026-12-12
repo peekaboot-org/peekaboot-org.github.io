@@ -16,7 +16,7 @@ These eight cover most setups. Every property is under [Properties](#properties)
 | Setting | Default | Change it when |
 |---|---|---|
 | [`peekaboot.enabled`](#peekaboot) | detected | `true` to run it on a deployment or in a test. `false` to keep it off a launch that counts as a [local run](#local-run). |
-| [`peekaboot.security.password`](#peekabootsecurity) | unset | Required on a deployment while the guard is on. Set it from a secret, as in [Quick start, on a server]({{ '/docs/quick-start/' | relative_url }}#on-a-server). |
+| [`peekaboot.security.password`](#peekabootsecurity) | unset | Set it from a secret on a deployment, as in [Quick start, on a server]({{ '/docs/quick-start/' | relative_url }}#on-a-server). |
 | [`peekaboot.security.enabled`](#peekabootsecurity) | detected | `true` on a local run lets other machines in after signing in. `false` on a deployment when your own security protects `/peekaboot/**`. |
 | [`peekaboot.dev-toolbar.enabled`](#peekaboot) | detected | `false` keeps the dashboard without the toolbar on your pages. |
 | [`peekaboot.storage.traces.enabled`](#peekabootstorage) | `true` | `false` keeps traces in memory only. On disk their SQL, logs and stack traces are unmasked. |
@@ -40,6 +40,8 @@ Six properties default according to how the application was launched.
 Any value you set wins, in either direction: `application.yml`, an environment variable or a
 system property. Each property is resolved on its own. Setting `peekaboot.enabled=true` on a
 shared server gives you the dashboard, but no toolbar and no files in that host's home directory.
+The guard there needs a password, see [Quick start, on a
+server]({{ '/docs/quick-start/' | relative_url }}#on-a-server).
 
 ### What counts as a local run {#local-run}
 
@@ -66,11 +68,11 @@ peekaboot:
     enabled: true
   error-page:
     enabled: true
-```
-
   tracing:
     bind-parameters:
       enabled: true
+```
+
 ### Turning it on in tests {#turning-it-on-in-tests}
 
 Tests start with Peekaboot off, so CI never picks up the dashboard or its defaults. A test that
@@ -84,7 +86,9 @@ needs Peekaboot turns it on:
 On a local run the dashboard and API have no authentication and answer [only the machine the
 application runs on]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot). On a
 deployment with `peekaboot.enabled=true`, Peekaboot's guard asks for credentials on every `/peekaboot/**`
-request until you switch it off to use your own security. Before setting
+request ([Quick start, on a
+server]({{ '/docs/quick-start/' | relative_url }}#on-a-server)). Switch the guard off to use your
+own security. Before setting
 `peekaboot.enabled=true` anywhere other people can reach,
 read [Production use]({{ '/docs/in-production/' | relative_url }}) and
 [Security]({{ '/docs/security/' | relative_url }}).
@@ -190,11 +194,13 @@ empty. A failed write logs one warning and Peekaboot carries on in memory.
 |---|---|---|
 | `peekaboot.security.enabled` | detected | Whether Peekaboot's HTTP Basic guard protects `/peekaboot/**`. |
 | `peekaboot.security.username` | derived | The username the guard accepts. |
-| `peekaboot.security.password` | unset | A fixed password. Nothing is generated or written to disk. Required on a deployment while the guard is on. |
+| `peekaboot.security.password` | unset | A fixed password. Nothing is generated or written to disk. A deployment needs one, see [Troubleshooting]({{ '/docs/troubleshooting/' | relative_url }}#guard-needs-a-password). |
 | `peekaboot.security.credentials-file` | `security.properties` in the storage directory | Where the generated password's hash is stored, on a local run or a test. A path you set is written even while storage is off. Readable by its owner only. |
 
-<span id="peekabootremoteaccess"></span>The username and password rules, and how to keep a generated password across restarts, are under
-[Security, Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard).
+<span id="peekabootremoteaccess"></span>The username and password rules are under
+[Security, Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard). How to keep
+a generated password across restarts is under
+[Security, a generated password]({{ '/docs/security/' | relative_url }}#generated-password).
 
 ### Error page {#peekabooterrorpage}
 
@@ -256,7 +262,7 @@ See [API, health]({{ '/docs/api/' | relative_url }}#health).
 | `peekaboot.tracing.enabled` | `true` | Whether the in-memory trace store exists, and with it the capture of each request's headers, parameters, resolved controller and log lines. Request and response bodies are not captured. |
 | `peekaboot.tracing.async.enabled` | `true` | Records a span for each task run on one of Spring's task executors. The span fails when the task throws. Needs `spring.task.execution.propagate-context`, see [Traces, background work]({{ '/docs/traces/' | relative_url }}#background-work). |
 | `peekaboot.tracing.event-listeners.enabled` | `true` | Records a span for each call of an `@EventListener` method. An `@Async` listener also needs `spring.task.execution.propagate-context`. See [Traces, event listeners]({{ '/docs/traces/' | relative_url }}#event-listeners). |
-| `peekaboot.tracing.bind-parameters.enabled` | detected | Records the values of a statement's bind parameters. On for a local run and a test, off for a deployment. Off, the Queries view shows each statement without its values. Where on, an application that exports its traces sends the values unmasked. |
+| `peekaboot.tracing.bind-parameters.enabled` | detected | Records the values of a statement's bind parameters. On for a local run and a test, off for a deployment. See [Security, what the dashboard and API show]({{ '/docs/security/' | relative_url }}#what-the-dashboard-and-api-expose) for what that means for exports. |
 | `peekaboot.tracing.max-traces` | `1000` | Traces kept in the All bucket, oldest evicted first. |
 | `peekaboot.tracing.max-spans-per-trace` | `500` | Spans kept per trace, oldest dropped past it. The trace counts them in `droppedSpans` and shows a `TRUNCATED` badge. |
 | `peekaboot.tracing.max-error-traces` | `100` | Traces kept in the Errors bucket. |

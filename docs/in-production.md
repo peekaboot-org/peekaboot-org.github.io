@@ -26,8 +26,8 @@ reaches a deployment or a machine other people use:
    server too, and answers only that machine ([Security, who can reach
    Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot)). Set
    `peekaboot.enabled=false` there.
-1. **Set the password.** Set `peekaboot.security.password`, from a secret. Startup stops without
-   it ([Security, Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard)). Or set
+1. **Set the password.** Set `peekaboot.security.password`, from a secret, see [Security,
+   Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard). Or set
    `peekaboot.security.enabled=false` and put a
    [`SecurityFilterChain`]({{ '/docs/security/' | relative_url }}#securing-the-dashboard) in
    front first.
@@ -73,7 +73,7 @@ It also adds these while `peekaboot.enabled` and `peekaboot.tracing.enabled` are
 | Handler and view spans | A span around each controller method and each rendered view, sent to every exporter |
 | Async task spans | A span around each task a Spring task executor runs inside a trace, sent to every exporter. Turn off with `peekaboot.tracing.async.enabled=false`. |
 | Event listener spans | A span around each `@EventListener` call inside a trace, sent to every exporter. Listener beans become proxies. Turn off with `peekaboot.tracing.event-listeners.enabled=false`. |
-| Bind values on query spans | Not recorded on a deployment. With `peekaboot.tracing.bind-parameters.enabled=true` they are recorded, and an exporter of yours receives them unmasked. |
+| Bind values on query spans | Not recorded on a deployment unless you set `peekaboot.tracing.bind-parameters.enabled=true`. An exporter of yours then receives them unmasked. See [Security]({{ '/docs/security/' | relative_url }}#what-the-dashboard-and-api-expose). |
 | Database product on query spans | Each query span sent to your exporters carries `peekaboot.db.product`, such as `H2` or `POSTGRESQL`, where the JDBC URL names a product Peekaboot knows. The `jdbc.query` metric does not carry it. |
 | HTML response buffering | With the dev toolbar on, an HTML page reaches the browser only once it is complete, so the toolbar can be added. A page over 2 MiB is sent as it is written and gets no toolbar. |
 | `Server-Timing` header | Every response carries its trace id |
