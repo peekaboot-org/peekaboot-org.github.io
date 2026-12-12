@@ -27,12 +27,13 @@ What that means for access:
   pass that rule with forged forwarding headers. Leave that strategy out, bind the application
   with `server.address=127.0.0.1`, or arm [Peekaboot's guard](#peekaboots-guard).
 - **Local run with `peekaboot.security.enabled=true`.** Other machines reach Peekaboot after
-  signing in with Peekaboot's credentials. The error page shows every visitor the status and path
-  only.
+  signing in with Peekaboot's credentials. Your pages show the toolbar to every visitor, and it
+  fills once they sign in. Over plain HTTP to another host, the browser asks for the password on
+  every toolbar page.
 - **Local run, toolbar and error page.** A browser request that fails gets the exception, its
-  message and its full stack trace, on the failing URL, unless Peekaboot's guard is on. Then
-  every visitor gets the status and the path only. A request that does not pass the rule
-  above gets the status and the path only, and no toolbar on any page.
+  message and its full stack trace, on the failing URL. With Peekaboot's guard on, or when the
+  request does not pass the rule above, it gets the status and the path only. Without the guard,
+  a request that fails the rule above also gets no toolbar on any page.
 - **Deployment with `peekaboot.enabled=true`.** Peekaboot's HTTP Basic guard protects every
   `/peekaboot/**` request, and startup stops until you set `peekaboot.security.password`.
   Switch the guard off to use your own security. See [Peekaboot's
@@ -286,8 +287,9 @@ If your application sends a `Content-Security-Policy`:
 ### Peekaboot's guard {#peekaboots-guard}
 
 <span id="if-nothing-else-secures-it"></span>On a deployment launch with
-`peekaboot.enabled=true`, Peekaboot arms an HTTP Basic guard (realm `Peekaboot`) on
-`/peekaboot/**`. It protects every request, whatever else authenticated it.
+`peekaboot.enabled=true`, and on a local run with `peekaboot.security.enabled=true`, Peekaboot
+arms an HTTP Basic guard (realm `Peekaboot`) on `/peekaboot/**`. It protects every request,
+whatever else authenticated it.
 
 {% include facts/guard-refusal.md %}
 
@@ -327,6 +329,7 @@ The guard has one flat credential and no roles. For roles, switch it off and use
 ## Running it on a shared or deployed server {#running-it-in-a-deployed-environment}
 
 <span id="production-checklist"></span>
-<span id="keeping-it-out-of-production-entirely"></span>[Production use]({{ '/docs/in-production/' | relative_url }}) says what Peekaboot does on a
-deployment. It lists [what to set before you turn it on
+<span id="keeping-it-out-of-production-entirely"></span>[Production use]({{ '/docs/in-production/' | relative_url }}) covers what to set before you turn
+Peekaboot on for a deployment, what it changes and costs, and how to keep it out of a build. It
+lists [what to set before you turn it on
 there]({{ '/docs/in-production/' | relative_url }}#before-you-turn-it-on).

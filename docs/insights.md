@@ -88,8 +88,9 @@ Peekaboot insights: <series> series across <panels> panels, levels [10s x90, 1m 
 ## History across restarts {#surviving-a-restart}
 
 With [`peekaboot.storage.enabled`]({{ '/docs/configuration/' | relative_url }}#peekabootstorage)
-on, the default for a local run, the history is saved to disk and loaded at the next start.
-The downtime shows as a gap, and every start and stop appears as a restart marker, as on the
+on, the default for a [local run]({{ '/docs/configuration/' | relative_url }}#local-run), the
+history is saved to disk and loaded at the next start. The downtime shows as a gap, and every
+start and stop appears as a restart marker, as on the
 [Lifecycle tab]({{ '/docs/dashboard/' | relative_url }}#lifecycle).
 
 History is written every minute (`storage.insights.interval`) and at shutdown, so a crash loses

@@ -45,8 +45,9 @@ does not get the bar when:
   recorded]({{ '/docs/traces/' | relative_url }}#what-gets-captured).
 - The path is a static asset, such as `.css`, `.js` or an image.
 - The request sends `X-Requested-With: XMLHttpRequest`.
-- On a local run, the request does not come from the machine the application runs on. See
-  [Security, who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
+- On a local run with the guard off, the request does not come from the machine the application
+  runs on. With `peekaboot.security.enabled=true` the bar shows for every visitor and fills once
+  they sign in. See [Security, who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
 
 HTML error pages get the bar too, see [the bar on the error page](#the-bar-on-the-error-page).
 

@@ -50,7 +50,7 @@ routes, the error digest or the health report. Those six are for agents and scri
 
 Where Peekaboot's guard is armed, every endpoint can also answer `401`. See
 [Security, Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard).
-On a local run every endpoint answers `403` to a request that does not come from the machine
+On a local run with the guard off, every endpoint answers `403` to a request that does not come from the machine
 the application runs on. See [Security, who can reach
 Peekaboot]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot).
 

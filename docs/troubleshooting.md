@@ -9,7 +9,7 @@ permalink: /docs/troubleshooting/
 | Cause | Fix |
 |---|---|
 | Peekaboot is off. It is off by default for a deployment or a test. | Set `peekaboot.enabled=true` in `application.yml`, an environment variable or a system property. See [Configuration, when Peekaboot is on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on). |
-| You develop inside a devcontainer or GitHub Codespaces. Those count as containers. | Set `peekaboot.enabled=true` and the feature switches you want, such as `peekaboot.dev-toolbar.enabled`, explicitly. See [Configuration, containers]({{ '/docs/configuration/' | relative_url }}#container-markers). |
+| You develop inside a devcontainer or GitHub Codespaces. Those count as containers. | Set `peekaboot.enabled=true`, `peekaboot.security.password` and the feature switches you want, such as `peekaboot.dev-toolbar.enabled`. See [Configuration, containers]({{ '/docs/configuration/' | relative_url }}#container-markers). |
 | The application sets `server.servlet.context-path`. | Open the dashboard under that path, for example `/my-app/peekaboot`. The `/peekaboot` part cannot be changed. |
 | The application sets `spring.mvc.servlet.path`. | Open the dashboard under that path, for example `/app/peekaboot/`. |
 | The application is reactive (WebFlux) or not a web application. | None. Peekaboot's dashboard needs a servlet web application. |
@@ -217,9 +217,10 @@ shown]({{ '/docs/security/' | relative_url }}#masking-opt-ins).
 
 ## The dashboard returns 401 {#dashboard-401}
 
-**Cause:** Peekaboot runs on a deployment, so its HTTP Basic guard is on. It asks for
-credentials on every `/peekaboot/**` request, including one your own Spring Security chain signed in. A VPN,
-a proxy or a gateway in front does not satisfy it.
+**Cause:** Peekaboot's HTTP Basic guard is on, as it is on a deployment and on a local run with
+`peekaboot.security.enabled=true`. It asks for credentials on every `/peekaboot/**` request,
+including one your own Spring Security chain signed in. A VPN, a proxy or a gateway in front does
+not satisfy it.
 
 **Fix:** one of these.
 
@@ -258,13 +259,14 @@ See [Security, who can reach Peekaboot]({{ '/docs/security/' | relative_url }}#w
 
 ## Signed-out visitors see a sign-in notice or a login dialog on application pages {#credential-dialog-on-toolbar-pages}
 
-**Cause:** `peekaboot.dev-toolbar.enabled: true` is set in a deployed environment. A visitor who has
+**Cause:** the toolbar and Peekaboot's guard are both on, which is a deployment with the toolbar
+on, or a local run with `peekaboot.security.enabled=true`. A visitor who has
 not signed in to Peekaboot sees the toolbar's "could not start" notice at the bottom of your
 application's pages. Over HTTPS or on `localhost`, no credential dialog opens on those pages. The
 dialog opens only at `/peekaboot/`, where the notice's link leads. Over plain HTTP to another
 host, the browser asks for credentials on every one of those pages.
 
-**Fix:** remove `peekaboot.dev-toolbar.enabled: true` from the deployment. It is off there by default.
+**Fix:** on a deployment, remove `peekaboot.dev-toolbar.enabled: true`. It is off there by default.
 If you keep the toolbar on, serve the application over HTTPS. See [Configuration, when Peekaboot is on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on).
 
 ## Startup refuses without a guard password {#guard-needs-a-password}

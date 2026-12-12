@@ -75,9 +75,9 @@ It also adds these while `peekaboot.enabled` and `peekaboot.tracing.enabled` are
 | Event listener spans | A span around each `@EventListener` call inside a trace, sent to every exporter. Listener beans become proxies. Turn off with `peekaboot.tracing.event-listeners.enabled=false`. |
 | Bind values on query spans | Not recorded on a deployment. With `peekaboot.tracing.bind-parameters.enabled=true` they are recorded, and an exporter of yours receives them unmasked. |
 | Database product on query spans | Each query span sent to your exporters carries `peekaboot.db.product`, such as `H2` or `POSTGRESQL`, where the JDBC URL names a product Peekaboot knows. The `jdbc.query` metric does not carry it. |
-| HTML response buffering | With the dev toolbar on, `text/html` responses are buffered up to 2 MiB so the toolbar can be injected. Larger pages stream through without it. |
+| HTML response buffering | With the dev toolbar on, an HTML page reaches the browser only once it is complete, so the toolbar can be added. A page over 2 MiB is sent as it is written and gets no toolbar. |
 | `Server-Timing` header | Every response carries its trace id |
-| Log capture | Every log event is captured. Peekaboot attaches an appender named `peekaboot` to the Logback root logger. See [Troubleshooting]({{ '/docs/troubleshooting/' | relative_url }}#extra-root-appender). |
+| Log capture | Every log event is captured. The Logback root logger carries an extra appender named `peekaboot`, which a test that lists appenders sees. See [Troubleshooting]({{ '/docs/troubleshooting/' | relative_url }}#extra-root-appender). |
 
 Peekaboot adds no `/actuator` exposure. See [Security, Peekaboot leaves `/actuator`
 alone]({{ '/docs/security/' | relative_url }}#what-peekaboot-does-not-do).

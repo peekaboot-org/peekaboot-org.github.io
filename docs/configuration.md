@@ -1,6 +1,6 @@
 ---
 title: Configuration
-lead: The settings you're likely to change, when Peekaboot is on, and every peekaboot.* property with its default and what Peekaboot sets in your application.
+lead: The settings you're likely to change, which launches turn Peekaboot on, and every peekaboot.* property with its default and what Peekaboot sets in your application.
 permalink: /docs/configuration/
 redirect_from:
   - /docs/how-activation-works/
@@ -68,6 +68,9 @@ peekaboot:
     enabled: true
 ```
 
+  tracing:
+    bind-parameters:
+      enabled: true
 ### Turning it on in tests {#turning-it-on-in-tests}
 
 Tests start with Peekaboot off, so CI never picks up the dashboard or its defaults. A test that
@@ -119,7 +122,11 @@ These switches turn on only with `true`, in any case:
 `peekaboot.insights.enabled`.
 
 `false`, `no`, `off` and `0` turn them off. Any other value stops startup with a report naming
-the property and its value.
+the property and its value. A blank value, as compose leaves for an unset variable, counts as
+unset.
+
+`peekaboot.error-page.override` takes only `true` or `false`, in any case. Any other value stops
+startup with the same report.
 
 ## Properties {#properties}
 
@@ -153,7 +160,7 @@ The names are matched in any case. The default holds `X-Forwarded-For`, `X-Real-
 | `peekaboot.storage.dir` | `${user.home}/.peekaboot/<groupId>.<artifactId>` | Where the files live. An explicit value is used as is, with no per-application subdirectory. |
 | `peekaboot.storage.traces.enabled` | `true` | Whether traces, their logs and the error digest survive a restart while storage is on. `false` keeps them in memory only. |
 | `peekaboot.storage.traces.flush-interval` | `1s` | How often trace data is written out. A crash usually loses the last interval. |
-| `peekaboot.storage.traces.max-journal-size` | `64MB` | The journal size, counted in characters, past which it is compacted. |
+| `peekaboot.storage.traces.max-journal-size` | `64MB` | The size past which the trace journal is compacted. Text outside ASCII takes more room on disk, up to three times this size. |
 | `peekaboot.storage.insights.interval` | `1m` | How often the insights history is written to `insights.snapshot`. A crash loses at most this much. No effect while storage is off. |
 | `peekaboot.storage.insights.max-age` | the coarsest level's span (30 days) | The oldest snapshot that is still loaded at startup. |
 
