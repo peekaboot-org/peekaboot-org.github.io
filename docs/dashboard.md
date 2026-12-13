@@ -54,6 +54,8 @@ view.
   `/spans`, `/queries` or `/logs` to open another tab.
 - `#traces/<traceId>/spans?root=<spanId>` opens one background task's own subtree of that
   trace.
+- `#traces/<traceId>/spans?span=<spanId>` opens the trace on that span and expands the rows
+  above it. It combines with `root`. A span the trace does not hold opens the trace as usual.
 
 Filters travel as a query string:
 
