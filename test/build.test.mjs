@@ -223,6 +223,18 @@ test('the demo section links the demo and its dashboard', () => {
     assert.ok(demo.text.replace(/\s+/g, ' ').includes('resets every hour'), 'it says when the sample data resets');
 });
 
+test('the demo section links the PetClinic demo and its dashboard', () => {
+    const demo = landingBlock('Live demo');
+
+    assert.ok(demo.markup.includes('href="https://petclinic.peekaboot.org/"'), 'a link to PetClinic');
+    assert.ok(demo.markup.includes('href="https://petclinic.peekaboot.org/peekaboot/"'),
+        'a link to its dashboard');
+});
+
+test('llms.txt names the PetClinic demo API', () => {
+    assert.ok(builtText('llms.txt').includes('https://petclinic.peekaboot.org/peekaboot/api'));
+});
+
 test('the API page and llms.txt say what only the API serves', () => {
     const unread = /do not read[^.]*\./.exec(text('/docs/api/'))?.[0] ?? '';
     const description = /<meta name="description" content="([^"]*)">/.exec(html('/docs/api/'))[1];
