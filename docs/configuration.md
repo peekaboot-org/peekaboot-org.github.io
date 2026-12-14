@@ -195,7 +195,7 @@ The names are matched in any case. The default holds `X-Forwarded-For`, `X-Real-
 | `peekaboot.storage.traces.enabled` | `true` | Whether traces, their logs and the error digest survive a restart while storage is on. `false` keeps them in memory only. |
 | `peekaboot.storage.traces.flush-interval` | `1s` | How often trace data is written out. A crash usually loses the last interval. |
 | `peekaboot.storage.traces.max-journal-size` | `64MB` | The size past which the trace journal is compacted. Text outside ASCII takes more room on disk, up to three times this size. |
-| `peekaboot.storage.insights.interval` | `1m` | How often the insights history is written to `insights.snapshot`. A crash loses at most this much. No effect while storage is off. |
+| `peekaboot.storage.insights.interval` | `1m` | How often new insights history is written to disk. A crash loses at most this much. No effect while storage is off. |
 | `peekaboot.storage.insights.max-age` | the coarsest level's span (30 days) | The oldest snapshot that is still loaded at startup. |
 
 Zero or a negative `flush-interval`, `max-journal-size`, `insights.interval` or `insights.max-age`

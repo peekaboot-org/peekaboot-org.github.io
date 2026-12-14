@@ -11,6 +11,117 @@ under `/peekaboot/**` without signing in: configuration, environment values, hea
 migrations and full request traces. If other people use that machine, secure `/peekaboot/**` first or turn Peekaboot off.
 </div>
 
+## Is Peekaboot GDPR compliant? {#is-peekaboot-gdpr-compliant}
+
+Peekaboot does not make your application compliant or non-compliant. It can be used in a
+compliant way. Whether it is depends on your application, the features it turns on, where it
+runs and who can reach `/peekaboot/**`. You decide those as the application's operator. This
+section gives the facts for that decision. It is not legal advice.
+
+### What it records {#what-it-records}
+
+While it is on, Peekaboot records what your application handles:
+
+- Request traces: the URL path and query string, request and response headers, query and form
+  parameters, SQL text and, where recorded, bind values.
+- The message and stack trace of every log event, and the exception of a failed request.
+- Configuration and environment values, and the machine's OS user, host names and IP addresses.
+
+Personal data ends up there wherever your application puts it: a customer id in a path, an
+email address in a log line or an exception message, a name in a bind value. Masking hides
+credentials. It does not recognise names, email addresses, phone numbers or other personal
+data. See [what the dashboard and API show](#what-the-dashboard-and-api-expose) and
+[what gets masked](#what-gets-masked-and-how).
+
+Peekaboot records no signed-in user, client IP address or session id of its own. Instrumentation in your
+application can add such values to spans, and they show as recorded. Client-address headers
+such as `X-Forwarded-For` are masked by default, and so are `Cookie` and `Set-Cookie`. Request
+and response bodies are never captured. Neither are the values your application puts in
+the logging context (MDC).
+
+### Where it keeps it {#where-it-keeps-it}
+
+- **Memory.** Traces and log lines stay until newer ones push them out. There is no time
+  limit, only the [caps]({{ '/docs/in-production/' | relative_url }}#memory). The Insights
+  history holds up to 30 days of metrics, numbers only.
+- **Disk.** Only while `peekaboot.storage.enabled` is `true`, which is the local-run default.
+  The trace files hold SQL, bind values, log messages and stack traces unmasked. A trace stays
+  on disk until it leaves the store or you delete the directory. See [what goes to
+  disk](#what-peekaboot-writes-to-disk).
+- **Nothing leaves the process.** Peekaboot makes no network call of its own: no telemetry, no
+  update check, and the dashboard loads nothing from another host. Metrics are not pushed over
+  OTLP unless you turn that on. A trace exporter you configure receives every request's spans,
+  SQL and recorded bind values unmasked.
+- **The browser.** The dashboard keeps only display preferences, such as the theme, in the
+  browser's local storage. It sets no cookie.
+
+### What you decide {#what-you-decide}
+
+- **Where it is on.** It is off on a deployment and in tests unless you set `peekaboot.enabled`.
+  See [when Peekaboot is on]({{ '/docs/configuration/' | relative_url }}#when-peekaboot-is-on)
+  and [keeping it out of the
+  artifact]({{ '/docs/in-production/' | relative_url }}#keeping-it-out-of-the-artifact-entirely).
+- **Who can read it.** See [who can reach Peekaboot](#who-can-reach-peekaboot).
+- **Whether requests are traced.** `peekaboot.tracing.enabled=false` drops traces with their
+  headers, parameters and logs. See [`peekaboot.tracing`]({{ '/docs/configuration/' | relative_url }}#peekaboottracing).
+- **Whether bind values are recorded.** `peekaboot.tracing.bind-parameters.enabled` is on for a
+  local run and in tests.
+- **Which other request headers are masked whole.** See
+  [`peekaboot.masking.request-headers`]({{ '/docs/configuration/' | relative_url }}#peekabootmasking).
+- **Whether anything goes to disk, and where.** See
+  [`peekaboot.storage`]({{ '/docs/configuration/' | relative_url }}#peekabootstorage).
+- **Where your traces go besides Peekaboot.** Every exporter you configure gets them.
+- **What your application writes** into URLs, log lines and exception messages. Peekaboot shows
+  it as written.
+
+## Does Peekaboot weaken my app's security? {#does-peekaboot-weaken-my-apps-security}
+
+It can. Peekaboot ships with defaults meant to be safe and secure, and like any software it has
+bugs. Whether it weakens your application depends on the features you turn on, where you turn
+them on and who can reach them.
+
+### The defaults {#the-defaults}
+
+- Peekaboot is off on a deployment and in tests.
+- On a local run it answers only the machine it runs on.
+- On a deployment where you turn it on, its [guard](#peekaboots-guard) asks for a password on
+  every `/peekaboot/**` request. The application does not start without one.
+- Its API has no endpoint that changes your application.
+- Masked values stay masked unless you [opt in twice](#masking-opt-ins).
+- It [leaves `/actuator` alone](#what-peekaboot-does-not-do), and no page can frame the dashboard.
+
+### What it adds {#what-it-adds}
+
+Each of these matters wherever someone other than you can reach it:
+
+- The dashboard and API show configuration, environment values, logs and full request traces
+  to anyone who gets past the guard or your own security. With the guard off on a deployment,
+  your own security is all that stands in front of them.
+- The [error page](#the-error-page) shows the exception message and stack trace while the guard
+  is off. Turned on for a deployment with the guard off, every visitor sees them.
+- While it is on, the [dev toolbar](#toolbar-requires-sign-in) is added to every HTML page, for
+  every reader.
+- Every response carries its trace id in a `Server-Timing` header.
+- The guard is one HTTP Basic credential with no throttle on failed attempts.
+- Masking misses credentials it has no rule for.
+- With storage on, the trace files hold SQL, bind values and log lines unmasked.
+- The starter brings Spring Boot Actuator, so `/actuator/health` answers over HTTP even with
+  Peekaboot off. See [the starter is on the
+  classpath]({{ '/docs/in-production/' | relative_url }}#class-path).
+- While Peekaboot is on, every request is traced, so an exporter you configure receives every
+  request.
+
+Before Peekaboot runs anywhere other people can reach, follow [Production use, before you turn
+it on]({{ '/docs/in-production/' | relative_url }}#before-you-turn-it-on) and its [optional
+hardening]({{ '/docs/in-production/' | relative_url }}#optional-hardening).
+
+### Reporting a vulnerability {#reporting-a-vulnerability}
+
+Report it privately through a [GitHub security
+advisory]({{ site.repository_url }}/security/advisories/new), never in a public issue. The
+[security policy]({{ site.repository_url }}/blob/HEAD/SECURITY.md) says what to include and
+when you get an answer. Fixes go into the latest release only.
+
 ## Who can reach Peekaboot, and when it is on {#who-can-reach-peekaboot}
 
 Peekaboot is on for a local run and off for a deployment or a test, unless you set it.

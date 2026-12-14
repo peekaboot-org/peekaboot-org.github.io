@@ -11,7 +11,7 @@ An agent debugging an application that runs Peekaboot starts with `GET /peekaboo
 - [HTTP API](https://www.peekaboot.org/docs/api/): every endpoint, parameter, field and error
 - [Traces](https://www.peekaboot.org/docs/traces/): what a trace holds, its outcome, issues and buckets
 - [Insights](https://www.peekaboot.org/docs/insights/): the metric history and the problems the API names
-- [Security](https://www.peekaboot.org/docs/security/): what Peekaboot exposes, masking and the guard
+- [Security](https://www.peekaboot.org/docs/security/): what Peekaboot exposes, personal data, masking and the guard
 - [Configuration](https://www.peekaboot.org/docs/configuration/): every property
 
 ## Optional

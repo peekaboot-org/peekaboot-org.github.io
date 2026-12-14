@@ -1,7 +1,8 @@
 | File | Written when | Contents | Size |
 |---|---|---|---|
 | `.lock` | Storage on | Held by the running instance. | Empty. |
-| `insights.snapshot` | Storage on | The insights history, written every `peekaboot.storage.insights.interval` and at shutdown. Aggregated numbers only: no request data, property values or traces. | About 5 MB at the default levels. |
+| `insights.snapshot` | Storage on | The insights history, rewritten whole from time to time and at shutdown. Aggregated numbers only: no request data, property values or traces. | About 5 MB at the default levels. |
+| `insights.journal` | Storage on | What the insights history gained since the snapshot, appended every `peekaboot.storage.insights.interval`. Aggregated numbers only, as in the snapshot. | Up to about the snapshot's size. |
 | `lifecycle.jsonl` | Storage on | One line per start or stop: timestamp, pid, version, build version and time, branch and commit ids. Capped at 1,000 events (about 500 runs), oldest dropped first. | Typically well under 400 KB. |
 | `traces.journal.jsonl` | Storage and [trace storage]({{ '/docs/configuration/' | relative_url }}#peekabootstorage) on | Every span, log line and completed request since the last compaction. Span attributes, SQL with its bind parameters where recorded, log messages and stack traces are unmasked. Headers and parameters are masked as captured. See [Traces across restarts]({{ '/docs/traces/' | relative_url }}#persisted-traces). | Compacted once it passes `max-journal-size`. |
 | `traces.snapshot.jsonl` | As the journal | The traces the store still holds and the untraced log lines it keeps, written at shutdown and when the journal is compacted. Masked as the journal is. | What the [trace limits]({{ '/docs/configuration/' | relative_url }}#peekaboottracing) keep. |
