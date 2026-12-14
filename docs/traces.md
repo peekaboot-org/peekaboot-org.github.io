@@ -140,7 +140,10 @@ tabs and opens on Spans.
 
 **Spans** shows the span tree, nested as the spans ran.
 
-- Each span shows its kind, tags, duration and, where children covered part of it, self time.
+- Each span shows its kind, tags, duration and, where the self time is shorter, self time: the
+  time the span spent outside its child spans. A JDBC `connection` span counts only its wait for the pool
+  and the time after its commit or rollback. The work between counts for the span that held the
+  connection.
   Click its name for issues, full tags, the exception with its stack trace, the query or its
   log lines.
 - When the trace failed, the header names its cause and links to the span.
@@ -199,7 +202,7 @@ An issue marks one span in the tree. The thresholds live under `peekaboot.tracin
 
 | Issue | Raised when | Property (default) | Severity |
 |---|---|---|---|
-| VERY_SLOW | The span's self time, its duration minus the time its child spans cover, reaches the threshold | `very-slow-span-threshold` (500ms) | Error |
+| VERY_SLOW | The span's self time, its duration minus the time its child spans cover, reaches the threshold. A `connection` child covers only its wait for the pool and the time after its commit or rollback, which is that `connection` span's own self time | `very-slow-span-threshold` (500ms) | Error |
 | SLOW | The span's self time reaches the threshold, and it is not VERY_SLOW | `slow-span-threshold` (100ms) | Warning |
 | SLOW_QUERY | A query's duration reaches the threshold | `slow-query-threshold` (50ms) | Warning |
 | REPEATED_QUERY | The span's direct children run the same statement, literals ignored, this many times or more | `repeated-query-threshold` (5) | Warning |
