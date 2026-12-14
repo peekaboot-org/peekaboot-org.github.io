@@ -48,6 +48,11 @@ These request paths are never recorded:
 - The management base path, `/actuator/` by default, following
   `management.endpoints.web.base-path`.
 
+A static asset that loads is not recorded either: a request Spring's static resource handler
+answers below 400, a `304 Not Modified` included, Swagger UI's assets among them. A missing
+asset's 404, or any other failure, is recorded, and so is a controller request that forwards to
+a static file.
+
 Each trace also holds the request and response headers and parameters and the log lines
 written while handling it. Log lines written outside any trace are kept as well, the newest
 `peekaboot.tracing.max-untraced-logs` (1,000), for the [log
@@ -114,6 +119,8 @@ Listener beans become proxies, so `getClass()` on the injected bean returns the 
 ## Trace types {#root-action-type}
 
 Each row in the trace list shows what started the trace. The Traces tab filters by it.
+A request no controller matched carries a catch-all route such as `/**`, so its row shows the
+requested path beside the route.
 
 | Type and API value | Means |
 |---|---|

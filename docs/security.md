@@ -181,8 +181,9 @@ applies to what Peekaboot shows.
 
 Request and response bodies are never captured.
 
-With tracing on, every response carries
-`Server-Timing: trace;desc="00-<traceId>-<spanId>-<flags>"`, JSON API calls included.
+With tracing on, every traced response carries
+`Server-Timing: trace;desc="00-<traceId>-<spanId>-<flags>"`, JSON API calls included. A static
+asset that loads carries none.
 Anyone who reads that header and can reach `/peekaboot/**` can open that request's trace at
 `GET /peekaboot/api/traces/{traceId}`.
 

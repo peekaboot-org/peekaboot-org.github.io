@@ -76,8 +76,9 @@ It also adds these while `peekaboot.enabled` and `peekaboot.tracing.enabled` are
 | Bind values on query spans | Not recorded on a deployment unless you set `peekaboot.tracing.bind-parameters.enabled=true`. An exporter of yours then receives them unmasked. See [Security]({{ '/docs/security/' | relative_url }}#what-the-dashboard-and-api-expose). |
 | Database product on query spans | Each query span sent to your exporters carries `peekaboot.db.product`, such as `H2` or `POSTGRESQL`, where the JDBC URL names a product Peekaboot knows. The `jdbc.query` metric does not carry it. |
 | Validation tags on handler spans | A handler span that renders a form again with its binding or validation errors carries `peekaboot.validation.objects`, `.error-count`, `.fields` and `.codes`, never the rejected values or messages. Sent to every exporter. |
+| Static-resource marker on server spans | The server span of a request Spring's static resource handler serves carries `peekaboot.static-resource`, sent to every exporter. Peekaboot keeps no trace of one that loads. |
 | HTML response buffering | With the dev toolbar on, an HTML page reaches the browser only once it is complete, so the toolbar can be added. A page over 2 MiB is sent as it is written and gets no toolbar. |
-| `Server-Timing` header | Every response carries its trace id |
+| `Server-Timing` header | Every traced response carries its trace id. A static asset that loads carries none. |
 | Log capture | Every log event is captured. The Logback root logger carries an extra appender named `peekaboot`, which a test that lists appenders sees. See [Troubleshooting]({{ '/docs/troubleshooting/' | relative_url }}#extra-root-appender). |
 
 Peekaboot adds no `/actuator` exposure. See [Security, Peekaboot leaves `/actuator`

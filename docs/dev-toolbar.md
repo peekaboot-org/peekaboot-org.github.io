@@ -86,6 +86,9 @@ trace detail.
 
 This works for any traced call, JSON APIs included. Swagger UI's own calls are not shown.
 
+A static HTML page, one served from `static/` for example, is not recorded, so its bar starts
+idle the same way and shows the calls the page makes with `fetch`.
+
 ## The bar on the error page {#the-bar-on-the-error-page}
 
 HTML error pages get the bar, including [Peekaboot's error

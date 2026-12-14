@@ -496,7 +496,8 @@ Rows count the complete traces whose root is an HTTP request in the All bucket a
 the call, with their async tasks. With tracing off, `routes` is empty and `traceCount` is `0`.
 
 Requests no controller matched, under Spring Boot's default static-resource mapping, share one
-`/**` row per method. The `route: null` row holds the requests recorded without a route.
+`/**` row per method. A static asset that loads is not recorded, so the row counts the misses.
+The `route: null` row holds the requests recorded without a route.
 
 Fetch a `latestErrorTraceId` as a [single trace](#single-trace) to read the failure.
 
