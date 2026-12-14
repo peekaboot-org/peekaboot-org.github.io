@@ -270,13 +270,16 @@ secret-keys           signing-key           signing-keys
 encryption-key        encryption-keys       account-key
 account-keys          master-key            master-keys
 dsn                   authorization         auth
-session-id            salt                  signature
-sig                   certificate-password  certificate-private-key
+session-id            jsessionid            salt
+signature             sig                   certificate-password
+certificate-private-key
 ```
 
 - These key patterns also mask: `vcap_services` and `sun.java.command` anywhere in the key,
   `^vcap\.services.*$`, and `^spring[._]application[._]json$`.
 - `cookie`, `set-cookie`, `encrypt.key` and `jwt` mask only as the entire key.
+- A session id in a URL path parameter masks, as in `/owners/11;jsessionid=******`. So does the
+  parameter named after your `server.servlet.session.cookie.name`.
 - A database connection parameter also masks when its name holds `pass`, `pwd`, `secret`,
   `token`, `key` or `credential` anywhere, so `sslpassword` and `privatekey` mask. So do
   harmless names such as `keyStoreLocation`. The same holds for a URL or connection-string
