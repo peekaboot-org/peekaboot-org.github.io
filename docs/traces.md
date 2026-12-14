@@ -208,6 +208,7 @@ An issue marks one span in the tree. The thresholds live under `peekaboot.tracin
 | SLOW_QUERY | A query's duration reaches the threshold | `slow-query-threshold` (50ms) | Warning |
 | REPEATED_QUERY | The span's direct children run the same statement, literals ignored, this many times or more | `repeated-query-threshold` (5) | Warning |
 | CLIENT_ERROR | The request was answered with a 4xx | none | Warning |
+| VALIDATION_FAILED | A Spring MVC handler rendered a form again with its validation errors, without an exception | none | Info |
 
 "Reaches" means at or above the threshold. Every issue carries its value and the threshold it
 reached, see [HTTP API, issue fields]({{ '/docs/api/' | relative_url }}#issue-fields).
@@ -215,8 +216,17 @@ reached, see [HTTP API, issue fields]({{ '/docs/api/' | relative_url }}#issue-fi
 REPEATED_QUERY finds the N+1 pattern. Statements that differ only in string or number literals
 count as the same. CLIENT_ERROR is raised on the root server span only.
 
+VALIDATION_FAILED is raised on the handler span, once however many forms in its model failed.
+Only a handler that renders a view with the errors raises it. A redirect after the errors raises
+none, and neither does a `@ResponseBody` handler. The span names the failed forms in its tags:
+`peekaboot.validation.objects`, `peekaboot.validation.error-count`,
+`peekaboot.validation.fields` and `peekaboot.validation.codes`, such as `NotBlank`. The tags never
+hold the values the visitor typed or the error messages. The issue leaves the trace's outcome and
+buckets as they are.
+
 The Spans tab colours a span's duration by its SLOW, VERY_SLOW and SLOW_QUERY issues, and marks
-REPEATED_QUERY and CLIENT_ERROR with a badge on their span.
+REPEATED_QUERY, CLIENT_ERROR and VALIDATION_FAILED with a badge on their span. An info badge is
+calmer than a warning's.
 
 ## Buckets, limits and memory {#the-three-buckets}
 

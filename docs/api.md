@@ -347,17 +347,18 @@ is under [Traces, issues]({{ '/docs/traces/' | relative_url }}#issues).
 
 | Field | Meaning |
 |---|---|
-| `type` | `SLOW`, `VERY_SLOW`, `SLOW_QUERY`, `REPEATED_QUERY` or `CLIENT_ERROR`. |
-| `severity` | `error` for `VERY_SLOW`, `warning` for the others. |
+| `type` | `SLOW`, `VERY_SLOW`, `SLOW_QUERY`, `REPEATED_QUERY`, `CLIENT_ERROR` or `VALIDATION_FAILED`. |
+| `severity` | `error` for `VERY_SLOW`, `info` for `VALIDATION_FAILED`, `warning` for the others. |
 | `spanId` | The span the issue is on. |
 | `value` | What the span measured, in `unit`. |
 | `threshold` | The limit `value` reached. |
-| `unit` | `ms`, `queries` or `status`. |
+| `unit` | `ms`, `queries`, `status` or `errors`. |
 | `message` | One plain sentence that names the value. |
 
 `SLOW` and `VERY_SLOW` measure the span's `selfMs`, and `SLOW_QUERY` the query's `durationMs`,
 all in `ms`. `CLIENT_ERROR` carries the response status against a `threshold` of `400`, in
-`status`. `REPEATED_QUERY` counts in `queries`, one issue per statement that reached the
+`status`. `VALIDATION_FAILED` counts the validation errors in `errors` against a `threshold` of
+`1`. `REPEATED_QUERY` counts in `queries`, one issue per statement that reached the
 threshold. Its `spanId` is the span the queries ran under, and it adds four fields:
 
 | Field | Meaning |
