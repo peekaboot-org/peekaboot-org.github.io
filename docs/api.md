@@ -273,7 +273,8 @@ A row for an async task reports the task's own work. Its `buckets`, `counts.drop
 
 `reasons` lists the failing spans as `EXCEPTION`, then the server spans that answered with a
 5xx as `SERVER_ERROR`, each in tree order. The `ERROR` log lines follow as `ERROR_LOG`, in the
-order they were logged. Last comes `SLOW` when `durationMs` reached
+order they were logged. For a synchronous request that failed with an exception, they include
+the server's own `Servlet.service()` line for it. Last comes `SLOW` when `durationMs` reached
 [`slow-trace-threshold`]({{ '/docs/configuration/' | relative_url }}#peekaboottracing).
 
 `spanId` is the span a reason is about, the root span for `SLOW`. `detail` names the span's
@@ -301,7 +302,8 @@ span that answered with the 5xx. `cause` is `null` when nothing failed.
 #### Counts {#counts}
 
 `spans` counts the stored spans and `queries` the database queries among them. `logs` counts the
-stored log lines by level. `droppedSpans` counts the spans
+stored log lines by level, the server's ERROR line for a synchronous request that failed with an
+exception included. `droppedSpans` counts the spans
 [`max-spans-per-trace`]({{ '/docs/configuration/' | relative_url }}#peekaboottracing) evicted,
 which no other count includes. `droppedLogs` counts the lines `max-logs-per-trace` dropped. The
 dashboard shows a `TRUNCATED` badge when `droppedSpans` is above zero.

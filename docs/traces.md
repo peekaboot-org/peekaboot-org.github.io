@@ -172,7 +172,8 @@ Bind parameters are limited per statement to 1,000 characters a value, 100 param
 16,000 characters in all. Past a limit they are cut and the statement says how much is omitted.
 
 **Logs** lists the log lines written while handling the request, filterable by text, level and
-span.
+span. A synchronous request that failed with an exception also lists the ERROR line the server
+logs for it, `Servlet.service() for servlet [...] threw exception`.
 
 **Request** shows the method, path, query string, status, duration, controller method,
 parameters, and request and response headers. See [Dev
