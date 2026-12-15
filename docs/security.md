@@ -70,7 +70,9 @@ the logging context (MDC).
   [`peekaboot.masking.request-headers`]({{ '/docs/configuration/' | relative_url }}#peekabootmasking).
 - **Whether anything goes to disk, and where.** See
   [`peekaboot.storage`]({{ '/docs/configuration/' | relative_url }}#peekabootstorage).
-- **Where your traces go besides Peekaboot.** Every exporter you configure gets them.
+- **Where your traces go besides Peekaboot.** Every exporter you configure gets them, with
+  [what Peekaboot adds to their
+  spans]({{ '/docs/in-production/' | relative_url }}#what-it-costs-while-it-is-on).
 - **What your application writes** into URLs, log lines and exception messages. Peekaboot shows
   it as written.
 
@@ -101,7 +103,8 @@ Each of these matters wherever someone other than you can reach it:
   is off. Turned on for a deployment with the guard off, every visitor sees them.
 - While it is on, the [dev toolbar](#toolbar-requires-sign-in) is added to every HTML page, for
   every reader.
-- Every response carries its trace id in a `Server-Timing` header.
+- Every traced response carries its trace id in a `Server-Timing` header. A static asset that
+  loads carries none.
 - The guard is one HTTP Basic credential with no throttle on failed attempts.
 - Masking misses credentials it has no rule for.
 - With storage on, the trace files hold SQL, bind values and log lines unmasked.
