@@ -168,6 +168,12 @@ tabs and opens on Spans.
 - Each row names the database and DataSource the statement ran on, and shows its duration and
   row count. A query at or above `peekaboot.tracing.slow-query-threshold` (default 50ms) is
   marked SLOW.
+- A plain statement the OpenTelemetry JDBC instrumentation cannot parse, such as
+  `TRUNCATE … RESTART IDENTITY`, shows with every string, number, hex and dollar-quoted literal
+  replaced by `?`, and its span is named after the statement's first keyword. Where a literal's
+  end is unclear, such as at a backslash inside a quoted string, the rest of the statement shows
+  as one `?`, and a statement over 16,000 characters ends in one `?` within that length. Either
+  way the statement never counts toward `REPEATED_QUERY`.
 - Formatted lays the SQL out over several lines. It needs Hibernate on the classpath.
 - Bind parameters are listed under the statement, masked like the SQL.
   {% include facts/bind-values.md %}
