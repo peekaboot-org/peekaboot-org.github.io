@@ -13,6 +13,9 @@ anywhere else on the bar, or press Enter or Space while it has focus, to open th
 on top of your page. It is the one the dashboard's Traces tab uses, see
 [Traces]({{ '/docs/traces/' | relative_url }}#the-trace-view).
 
+On a screen 480 px wide or narrower the bar is one row with the status, method, path and
+duration. The controller method, trace id and counts are in the trace detail, one tap away.
+
 ## Turn it on or off {#turn-it-on-or-off}
 
 The toolbar needs:
