@@ -148,9 +148,9 @@ tabs and opens on Spans.
 **Spans** shows the span tree, nested as the spans ran.
 
 - Each span shows its kind, tags, duration and, where the self time is shorter, self time: the
-  time the span spent outside its child spans. A JDBC `connection` span counts only its wait for the pool
-  and the time after its commit or rollback. The work between counts for the span that held the
-  connection.
+  time the span spent outside its child spans. A JDBC `connection` span counts only its wait for
+  the pool and the time after its last commit or rollback. The work between, apart from its
+  queries, counts for the span that held the connection.
   Click its name for issues, full tags, the exception with its stack trace, the query or its
   log lines.
 - When the trace failed, the header names its cause and links to the span.
@@ -219,7 +219,7 @@ An issue marks one span in the tree. The thresholds live under `peekaboot.tracin
 | VERY_SLOW | The span's self time, its duration minus the time its child spans cover, reaches the threshold. A `connection` child covers only its wait for the pool and the time after its commit or rollback, which is that `connection` span's own self time | `very-slow-span-threshold` (500ms) | Error |
 | SLOW | The span's self time reaches the threshold, and it is not VERY_SLOW | `slow-span-threshold` (100ms) | Warning |
 | SLOW_QUERY | A query's duration reaches the threshold | `slow-query-threshold` (50ms) | Warning |
-| REPEATED_QUERY | The span's direct children run the same statement, literals ignored, this many times or more | `repeated-query-threshold` (5) | Warning |
+| REPEATED_QUERY | The span runs the same statement, literals ignored, this many times or more, directly or on JDBC connections it opens | `repeated-query-threshold` (5) | Warning |
 | CLIENT_ERROR | The request was answered with a 4xx | none | Warning |
 | VALIDATION_FAILED | A Spring MVC handler rendered a form again with its validation errors, without an exception | none | Info |
 

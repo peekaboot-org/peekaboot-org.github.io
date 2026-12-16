@@ -262,7 +262,7 @@ List rows and the [single trace](#single-trace) share one shape, `{summary, data
 | `reasons` | Why the trace failed or ran slow, `[{kind, spanId, detail}]`. See [reasons](#reasons). |
 | `cause` | Where to start reading a failed trace, `{type, message, applicationFrame, spanId}`. See [cause](#cause). |
 | `issues` | Every span's [issues](#issue-fields), in the order the Spans tab draws the tree. |
-| `hotspots` | The spans with the most self time, at most three, largest first: `[{spanId, name, selfMs}]`. `selfMs` is the [span field](#span-fields), so a JDBC `connection` span counts only its pool wait and its commit or rollback. |
+| `hotspots` | The spans with the most self time, at most three, largest first: `[{spanId, name, selfMs}]`. `selfMs` is the [span field](#span-fields), so a JDBC `connection` span counts only its pool wait and the time after its last commit or rollback. |
 | `counts` | `{spans, queries: {count, totalDurationMs}, logs: {count, errorCount, warnCount}, droppedSpans, droppedLogs}`. See [counts](#counts). |
 | `subtree` | `null` for a whole trace. On a row for an async task: `{rootSpanId, enclosedByStoredTrace}`. `enclosedByStoredTrace` is `false` when the task's parent span is no longer in the store. |
 
@@ -325,7 +325,7 @@ issues, exception, statement, rowCount, asyncEntry}`.
 
 | Field | Meaning |
 |---|---|
-| `selfMs` | The part of `durationMs` no child span covered. A JDBC `connection` child covers only its wait for the pool and the time after its commit or rollback. That time is the `connection` span's own `selfMs`, `0` for each part it recorded no event for. |
+| `selfMs` | The part of `durationMs` no child span covered. A JDBC `connection` child covers only its wait for the pool and the time after its last commit or rollback. That time is the `connection` span's own `selfMs`, `0` for each part it recorded no event for. A query recorded under a `connection` span covers the span that held the connection, as one recorded beside it does, so its time is not in that span's `selfMs`. |
 | `status` | `OK` or `ERROR`. |
 | `issues` | The span's [issues](#issue-fields). |
 | `exception` | Why the span failed, `{type, message, stackTrace, hiddenFrames, applicationFrames}`. `null` on spans that did not fail. |
@@ -359,7 +359,7 @@ is under [Traces, issues]({{ '/docs/traces/' | relative_url }}#issues).
 all in `ms`. `CLIENT_ERROR` carries the response status against a `threshold` of `400`, in
 `status`. `VALIDATION_FAILED` counts the validation errors in `errors` against a `threshold` of
 `1`. `REPEATED_QUERY` counts in `queries`, one issue per statement that reached the
-threshold. Its `spanId` is the span the queries ran under, and it adds four fields:
+threshold. Its `spanId` is the span that ran the queries, and it adds four fields:
 
 | Field | Meaning |
 |---|---|
