@@ -39,8 +39,8 @@ redirect_from:
     <p class="content">
       <a href="{{ site.demo_url }}">demo.peekaboot.org</a> runs an example app with Peekaboot. No
       install needed. Its pages trigger slow queries, N+1 loads, failing calls and errors, and its
-      dashboard shows what they did. Everyone shares the demo, and its sample data resets every
-      hour.
+      dashboard shows what they did. Everyone shares the demo. Every hour its sample data resets, and Peekaboot drops the
+      traces and logs it recorded.
     </p>
     <div class="buttons is-centered">
       <a class="button is-primary" href="{{ site.demo_url }}">Open the demo app</a>
@@ -48,8 +48,10 @@ redirect_from:
     </div>
     <p class="content">
       <a href="{{ site.petclinic_url }}">petclinic.peekaboot.org</a> runs the Spring PetClinic
-      sample, unchanged, with only the Peekaboot starter added. Everyone shares it, and its sample
-      data resets every hour.
+      sample with the Peekaboot starter added. PetClinic's code is unchanged. The demo turns on the
+      dev toolbar and bind values, and shows Peekaboot's error page in place of PetClinic's own.
+      Everyone shares it. Every hour its sample data resets, and Peekaboot drops the traces and
+      logs it recorded.
     </p>
     <div class="buttons is-centered">
       <a class="button is-primary" href="{{ site.petclinic_url }}">Open PetClinic</a>

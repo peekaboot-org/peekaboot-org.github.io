@@ -220,7 +220,19 @@ test('the demo section links the demo and its dashboard', () => {
     assert.ok(demo.markup.includes('href="https://demo.peekaboot.org/"'), 'a link to the demo app');
     assert.ok(demo.markup.includes('href="https://demo.peekaboot.org/peekaboot/"'),
         'a link to the demo dashboard');
-    assert.ok(demo.text.replace(/\s+/g, ' ').includes('resets every hour'), 'it says when the sample data resets');
+    assert.ok(demo.text.replace(/\s+/g, ' ').includes('Every hour its sample data resets'),
+        'it says when the sample data resets');
+});
+
+test('each demo says its hourly reset drops the recorded traces and logs', () => {
+    const text = landingBlock('Live demo').text.replace(/\s+/g, ' ');
+    const llms = builtText('llms.txt');
+
+    assert.equal(text.match(/drops the traces and logs it recorded/g)?.length, 2, 'both demo paragraphs');
+    assert.equal(llms.match(/drops the traces and logs it recorded/g)?.length, 2, 'both llms.txt entries');
+    assert.ok(text.includes("PetClinic's code is unchanged"), 'PetClinic: the code, not the setup, is unchanged');
+    assert.ok(text.includes('dev toolbar') && text.includes('bind values') && text.includes('error page'),
+        'PetClinic names what its demo setup turns on');
 });
 
 test('the demo section links the PetClinic demo and its dashboard', () => {
