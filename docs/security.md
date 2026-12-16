@@ -195,14 +195,14 @@ No page can frame the dashboard.
 ## What the error page shows {#the-error-page}
 
 With Peekaboot's guard on, on a local run or a deployment, the error page shows every visitor
-the status and the path only. The exception is in the request's trace on the dashboard. The dev
-toolbar still shows on your pages.
+the status and the path only. A session id in the path shows as `******`. The exception is in
+the request's trace on the dashboard. The dev toolbar still shows on your pages.
 
 With the guard off, the page shows every detail Spring Boot's `ErrorAttributes` has: the
 status, the request line, the exception class, its message and the full stack trace. The
-message and the stack trace are masked by value shape; the request line is shown as sent. Your
-`spring.web.error.include-*` settings do not limit it. Requests that ask for JSON get Spring
-Boot's normal error response instead.
+message and the stack trace are masked by value shape; a session id in the request line's
+path shows as `******`. Your `spring.web.error.include-*` settings do not limit it. Requests
+that ask for JSON get Spring Boot's normal error response instead.
 
 It is on for a local run and off for a deployment or a test. Which requests get the detail on a
 local run is under [who can reach Peekaboot](#who-can-reach-peekaboot).
@@ -274,16 +274,20 @@ secret-keys           signing-key           signing-keys
 encryption-key        encryption-keys       account-key
 account-keys          master-key            master-keys
 dsn                   authorization         auth
-session-id            jsessionid            salt
-signature             sig                   certificate-password
-certificate-private-key
+session-id            jsessionid            sessionid
+salt                  signature             sig
+certificate-password  certificate-private-key
 ```
 
 - These key patterns also mask: `vcap_services` and `sun.java.command` anywhere in the key,
   `^vcap\.services.*$`, and `^spring[._]application[._]json$`.
-- `cookie`, `set-cookie`, `encrypt.key` and `jwt` mask only as the entire key.
-- A session id in a URL path parameter masks, as in `/owners/11;jsessionid=******`. So does the
-  parameter named after your `server.servlet.session.cookie.name`.
+- `cookie`, `set-cookie`, `encrypt.key`, `jwt`, `session` and `sid` mask only as the entire key.
+  So a `SESSION` cookie masks, while `ORACLE_SID` and `server.servlet.session.timeout` stay
+  readable.
+- A session id in a URL path parameter masks, as in `/owners/11;jsessionid=******`, in paths,
+  headers, tags, the dev toolbar and the error page's path. So does the parameter named after
+  your `server.servlet.session.cookie.name`, and a path parameter with a sensitive name, such as
+  `jsessionid`, whose `;` and `=` arrive percent-encoded.
 - A database connection parameter also masks when its name holds `pass`, `pwd`, `secret`,
   `token`, `key` or `credential` anywhere, so `sslpassword` and `privatekey` mask. So do
   harmless names such as `keyStoreLocation`. The same holds for a URL or connection-string
