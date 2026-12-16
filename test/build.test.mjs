@@ -377,6 +377,13 @@ test('the traces page explains the statement controls', () => {
     assert.deepEqual(missing, []);
 });
 
+test('the bind values fact stays in its bullet on the traces page', () => {
+    const item = /<li>((?:(?!<\/li>)[\s\S])*Bind parameters are listed[\s\S]*?)<\/li>/.exec(html('/docs/traces/'))?.[1] ?? '';
+
+    assert.ok(item.includes('Substitute parameters puts them'), 'the bullet goes on after the fact');
+    assert.ok(!item.includes('<p>'), 'the bullet is one paragraph');
+});
+
 test('every key the settings summary names has a reference row', () => {
     const page = readFileSync(join(SITE_ROOT, 'docs', 'configuration.md'), 'utf8');
     const summary = /\{#settings-youre-likely-to-change\}([\s\S]*?)\n## /.exec(page)?.[1] ?? '';

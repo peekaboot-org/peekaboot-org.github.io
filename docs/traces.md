@@ -176,7 +176,7 @@ tabs and opens on Spans.
   way the statement never counts toward `REPEATED_QUERY`.
 - Formatted lays the SQL out over several lines. It needs Hibernate on the classpath.
 - Bind parameters are listed under the statement, masked like the SQL.
-  {% include facts/bind-values.md %}
+  {% include facts/bind-values.md -%}
   Substitute parameters puts them in place of the `?` placeholders, for a statement
   with one parameter set that matches its placeholders.
 - Copy SQL copies the SQL as shown.
