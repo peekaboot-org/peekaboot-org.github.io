@@ -389,7 +389,7 @@ by value shape.
 
 | Field | Meaning |
 |---|---|
-| `text` | The SQL as captured. A batch is its statements joined by `;` and a newline. A plain statement the OpenTelemetry JDBC instrumentation could not parse has every literal replaced by `?`. |
+| `text` | The SQL as captured. A batch is its statements joined by `;` and a newline. A statement the OpenTelemetry JDBC instrumentation records no text for, such as a plain (non-prepared) statement it cannot parse or a stored-procedure call, has every literal replaced by `?`. |
 | `formatted` | The same SQL formatted for reading. `null` without Hibernate on the classpath, or when formatting failed. |
 | `parameters` | The bind parameters as SQL literals, one list per parameter set. A batch has several sets, a statement without parameters none. Empty while bind values are off, as they are by default on a deployment. |
 | `omittedParameterSets` | How many parameter sets a batch left out of `parameters`. `0` for every other statement. |
