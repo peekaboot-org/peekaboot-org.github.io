@@ -94,7 +94,8 @@ masking]({{ '/docs/security/' | relative_url }}#masking).
 ## Recipes {#recipes}
 
 Each recipe shows its first call. `BASE` is the application's scheme, host, port and context
-path. Add `-u` where the guard is armed:
+path. Add `-u` where the guard is armed. The full recipes do it for you when `PEEKABOOT_USER`
+and `PEEKABOOT_PASSWORD` are set:
 
 ```bash
 BASE=http://localhost:8080
@@ -102,16 +103,19 @@ BASE=http://localhost:8080
 
 ### Debug a 500 {#debug-a-500}
 
-A response from your application names its trace in a `Server-Timing` header. Read the trace
-and its cause:
+A response Peekaboot traced names its trace in a `Server-Timing` header. From 1.7.0 a static
+file that loads has none. Read the trace and its cause:
 
 ```bash
 T=$(curl -s -D - -o /dev/null "$BASE/orders/42" | grep -i '^server-timing' | sed -nE 's/.*00-([0-9a-f]{32})-.*/\1/p')
 if [ -z "$T" ]; then echo 'No Server-Timing header, so Peekaboot did not trace this request.'
-else curl -s "$BASE/peekaboot/api/traces/$T" | jq '.summary | {complete, outcome, cause, reasons}'; fi
+else curl -s "$BASE/peekaboot/api/traces/$T" | jq '.summary | {complete, outcome, status: .request.statusCode, cause, reasons, issues: [.issues[] | {type, message}]}'; fi
 ```
 
-While `complete` is `false` the spans are still arriving; ask again.
+While `complete` is `false` the spans are still arriving; ask again. A 4xx keeps `outcome` `OK`
+and shows as a `CLIENT_ERROR` issue.
+
+It sends the request again. Do that only on a local run, for a request that changes nothing.
 
 [Full recipe](https://github.com/peekaboot-org/peekaboot-skills/blob/HEAD/skills/peekaboot/references/debug-a-500.md)
 
