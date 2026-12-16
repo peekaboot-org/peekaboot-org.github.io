@@ -41,9 +41,10 @@ the logging context (MDC).
 
 ### Where it keeps it {#where-it-keeps-it}
 
-- **Memory.** Traces and log lines stay until newer ones push them out. There is no time
-  limit, only the [caps]({{ '/docs/in-production/' | relative_url }}#memory). The Insights
-  history holds up to 30 days of metrics, numbers only.
+- **Memory.** Traces and log lines stay until newer ones push them out or your application
+  clears them. There is no time limit, only the
+  [caps]({{ '/docs/in-production/' | relative_url }}#memory). The Insights history holds up to 30
+  days of metrics, numbers only.
 - **Disk.** Only while `peekaboot.storage.enabled` is `true`, which is the local-run default.
   The trace files hold SQL, bind values, log messages and stack traces unmasked. A trace stays
   on disk until it leaves the store or you delete the directory. See [what goes to
@@ -68,6 +69,10 @@ the logging context (MDC).
   local run and in tests.
 - **Which other request headers are masked whole.** See
   [`peekaboot.masking.request-headers`]({{ '/docs/configuration/' | relative_url }}#peekabootmasking).
+- **Whether the application can forget what it recorded.** With storage off, it can call
+  `RecordedTraces.clear()` (package `org.peekaboot.backend.tracing`) on the bean Peekaboot offers. That drops every stored trace with its
+  logs, the log lines written outside a trace and the error digest. The Insights stay. It throws
+  while `peekaboot.storage.enabled` is `true`.
 - **Whether anything goes to disk, and where.** See
   [`peekaboot.storage`]({{ '/docs/configuration/' | relative_url }}#peekabootstorage).
 - **Where your traces go besides Peekaboot.** Every exporter you configure gets them, with
