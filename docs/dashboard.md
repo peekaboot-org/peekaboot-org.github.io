@@ -78,7 +78,8 @@ Overview shows the application's health, build and runtime details, datasource s
 memory and storage meters. The Git card and the [Lifecycle](#lifecycle) tab read your
 application's own `git.properties`. The Machine card names the container runtime: `docker`,
 `podman`, `kubernetes`, `container` or `none`. Inside a container, CPU and memory show the
-container's limits.
+container's limits. With `peekaboot.insights.host-details.enabled=false`, the System card says host
+details are hidden.
 
 ### Stat tiles {#stat-tiles}
 
@@ -147,7 +148,7 @@ shows an INTERRUPTED badge.
 Meters lists every meter in the Micrometer `MeterRegistry` with its current measurements,
 filterable by name or tag. A meter name from this list is what you put in a
 [panel file series]({{ '/docs/insights/' | relative_url }}#configuring-panels) to chart it on
-Insights.
+Insights. With `peekaboot.insights.host-details.enabled=false` it leaves out the `disk.*` meters.
 
 ## Environment {#environment}
 

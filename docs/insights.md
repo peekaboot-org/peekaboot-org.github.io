@@ -44,6 +44,9 @@ pool, no Hibernate, no `datasource-micrometer`) shows "No data".
 The HTTP panels show only your application's own traffic. Peekaboot keeps its own requests
 out of `http.server.requests` and `http.server.requests.active`.
 
+With `peekaboot.insights.host-details.enabled=false` the Disk space panel is left out, and so is
+any series or tile of your own that reads a `disk.*` meter.
+
 These ship switched off. Enable them by id, as shown under
 [Customise the panels](#configuring-panels): `thread-states` (Thread states),
 `hibernate-activity` (Hibernate activity), `executors` (Executors), `open-files` (Open files),

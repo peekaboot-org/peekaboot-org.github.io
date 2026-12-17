@@ -26,6 +26,7 @@ While it is on, Peekaboot records what your application handles:
   parameters, SQL text and, where recorded, bind values.
 - The message and stack trace of every log event, and the exception of a failed request.
 - Configuration and environment values, and the machine's OS user, host names and IP addresses.
+  `peekaboot.insights.host-details.enabled=false` leaves the machine facts out.
 
 Personal data ends up there wherever your application puts it: a customer id in a path, an
 email address in a log line or an exception message, a name in a bind value. Masking hides
@@ -169,14 +170,14 @@ This is the complete list. Anyone who can reach `/peekaboot/**` can read all of 
 | Build metadata (`info.build`) | Overview | By key and by value shape |
 | Git branch, commit id and commit time of the application's own `git.properties` | Overview | No. Peekaboot passes on only these three entries, so a remote URL or committer address never shows. |
 | Datasource host, port, database name, user, product and driver version | Overview | Connection parameters only. The user is shown as is. Host and database name are hidden where the JDBC URL could carry a credential in them, under the same rules as the [health report]({{ '/docs/api/' | relative_url }}#health). |
-| Process identity: OS user, uid, gid, pid, parent-process chain with command names | Overview | No |
-| Machine: CPU count and model, physical memory, max heap, container runtime, every non-local IP address and its hostname | Overview, `runtime.machine` and `runtime.memory` in the API | No |
+| Process identity: OS user, uid, gid, pid, parent-process chain with command names | Overview | No. Left out with `peekaboot.insights.host-details.enabled=false`. |
+| Machine: CPU count and model, physical memory, max heap, container runtime, every non-local IP address and its hostname | Overview, `runtime.machine` and `runtime.memory` in the API | No. The model, the addresses and hostnames are left out with `peekaboot.insights.host-details.enabled=false`. |
 | Logger levels, configured and effective | Loggers tab | Nothing to mask. The API is GET-only, so levels cannot be changed. |
 | Flyway migrations: version, description, script, type, duration, install time, status | Flyway tab | No |
 | Liquibase change sets: execution order, id, author, change log, description, execution date, status | Liquibase tab | No |
 | Scheduled tasks: schedule, last and next run, last failure's exception type and message | Scheduled Tasks tab | Failure text and a custom trigger's description by value shape |
 | Start and stop history with version, branch, commit and build time per run, unclean shutdowns | Lifecycle tab, `/peekaboot/api/lifecycle/**` | No |
-| Micrometer meters: names, tags, measurements | Meters tab | Tag values by key and by value shape |
+| Micrometer meters: names, tags, measurements | Meters tab | Tag values by key and by value shape. The `disk.*` meters, with the disk path and sizes, are left out with `peekaboot.insights.host-details.enabled=false`. |
 | Up to 30 days of CPU, memory, thread, HTTP, connection-pool and log-event history, and the list of collected meters | Insights tab, `/peekaboot/api/insights/**` | No |
 | Request traces: span tree, span names, timings, tags, the exception and stack trace of a failed span, SQL text and, where recorded, bind parameters | Traces tab, toolbar | Tags, exceptions, SQL and bind parameters by value shape only |
 | Request and response headers, query and form parameters, resolved controller | Traces tab, toolbar | Headers and parameters by key and by value shape, and client-address headers such as `X-Forwarded-For` by name. A value over 4,096 characters is cut. |

@@ -173,7 +173,8 @@ masked by value shape. It is `null` for fixed-rate and fixed-delay tasks, which 
 `name` narrows the list to the meters whose name starts with it, such as `name=jvm.memory`.
 
 Tag values that look like secrets are masked. A statistic whose `value` is NaN or infinite
-reads `null`. Without a `MeterRegistry` the response is `{metrics: []}`.
+reads `null`. Without a `MeterRegistry` the response is `{metrics: []}`. With
+`peekaboot.insights.host-details.enabled=false` the `disk.*` meters are left out.
 
 ## Trace list {#trace-list}
 
@@ -546,7 +547,9 @@ connects to and what Peekaboot has seen go wrong lately:
 
 `status`, `components` and `details` are what `/actuator/health` reports, nested the same way.
 `status` is the actuator's own string, so a status your application defines comes through
-unchanged. It reads `UNKNOWN` where the health endpoint is off.
+unchanged. It reads `UNKNOWN` where the health endpoint is off. With
+`peekaboot.insights.host-details.enabled=false`, the `diskSpace` component keeps its `status` and
+reports no `details`.
 
 `durationMs` is how long the component's check took, in milliseconds. A group's is its slowest
 child's. It is `null` where Spring Boot's health setup is not auto-configured. The deadline below
@@ -630,6 +633,8 @@ tab. They return `404` when `peekaboot.insights.enabled=false` or there is no `M
 - `tiles`: `[{id, label, format, live, value}]`.
 
 Series ids have the form `<panelId>.<seriesId>`. `/data` and the stream use the same ids.
+With `peekaboot.insights.host-details.enabled=false`, every series and tile that reads a `disk.*`
+meter is left out, and so is a panel left without series.
 
 `GET /peekaboot/api/insights/data?level=n` returns one level's history:
 
