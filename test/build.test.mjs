@@ -25,7 +25,7 @@ const FACTS = [
     },
     {
         file: 'bind-values.md',
-        phrase: 'sends the SQL and any recorded values unmasked',
+        phrase: 'sends the SQL with its literals masked and any recorded bind values unmasked',
         pages: ['/docs/security/', '/docs/traces/'],
     },
     {

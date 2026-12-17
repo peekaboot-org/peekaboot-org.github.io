@@ -46,13 +46,13 @@ the logging context (MDC).
   [caps]({{ '/docs/in-production/' | relative_url }}#memory). The Insights history holds up to 30
   days of metrics, numbers only.
 - **Disk.** Only while `peekaboot.storage.enabled` is `true`, which is the local-run default.
-  The trace files hold SQL, bind values, log messages and stack traces unmasked. A trace stays
-  on disk until it leaves the store or you delete the directory. See [what goes to
-  disk](#what-peekaboot-writes-to-disk).
+  The trace files hold SQL with its literals as `?`, and bind values, log messages and stack
+  traces unmasked. A trace stays on disk until it leaves the store or you delete the directory.
+  See [what goes to disk](#what-peekaboot-writes-to-disk).
 - **Nothing leaves the process.** Peekaboot makes no network call of its own: no telemetry, no
   update check, and the dashboard loads nothing from another host. Metrics are not pushed over
   OTLP unless you turn that on. A trace exporter you configure receives every request's spans,
-  SQL and recorded bind values unmasked.
+  SQL with its literals as `?` and recorded bind values unmasked.
 - **The browser.** The dashboard keeps only display preferences, such as the theme, in the
   browser's local storage. It sets no cookie.
 
@@ -112,7 +112,7 @@ Each of these matters wherever someone other than you can reach it:
   loads carries none.
 - The guard is one HTTP Basic credential with no throttle on failed attempts.
 - Masking misses credentials it has no rule for.
-- With storage on, the trace files hold SQL, bind values and log lines unmasked.
+- With storage on, the trace files hold bind values and log lines unmasked.
 - The starter brings Spring Boot Actuator, so `/actuator/health` answers over HTTP even with
   Peekaboot off. See [the starter is on the
   classpath]({{ '/docs/in-production/' | relative_url }}#class-path).
@@ -182,8 +182,7 @@ This is the complete list. Anyone who can reach `/peekaboot/**` can read all of 
 | Request and response headers, query and form parameters, resolved controller | Traces tab, toolbar | Headers and parameters by key and by value shape, and client-address headers such as `X-Forwarded-For` by name. A value over 4,096 characters is cut. |
 | The message and stack trace of every log event, inside a trace or not, and the names of its logger and thread | Logs tab of a trace, `/peekaboot/api/logs` | Message and stack trace by value shape only. Logger and thread names are shown as is. |
 
-SQL text is shown as your JDBC instrumentation records it, with any literal values. Masking
-applies to what Peekaboot shows.
+SQL text is shown with its literals replaced by `?`. Bind values are the exception, see below.
 
 {% include facts/bind-values.md %}
 

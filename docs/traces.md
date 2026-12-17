@@ -168,16 +168,15 @@ tabs and opens on Spans.
 - Each row names the database and DataSource the statement ran on, and shows its duration and
   row count. A query at or above `peekaboot.tracing.slow-query-threshold` (default 50ms) is
   marked SLOW.
-- A statement the OpenTelemetry JDBC instrumentation records no text for shows with every
-  string, number, hex and dollar-quoted literal replaced by `?`. That covers a plain
-  (non-prepared) statement it cannot parse, such as `TRUNCATE … RESTART IDENTITY`, and a
-  stored-procedure call such as `call p(?)` or `{call p(?)}`. A statement the instrumentation
+- Every statement shows with every string, number, hex and dollar-quoted literal replaced by
+  `?`, whichever JDBC instrumentation records it. That includes a plain (non-prepared)
+  statement the OpenTelemetry instrumentation cannot parse, such as `TRUNCATE … RESTART IDENTITY`,
+  and a stored-procedure call such as `call p(?)` or `{call p(?)}`. A statement the instrumentation
   did not name is named after its first keyword; a stored-procedure call keeps the name the
   instrumentation gave it, such as `CALL pk_note`. Where a literal's end is unclear, such as at
   a backslash inside a quoted string, the rest of the statement shows as one `?`, and a
   statement over 16,000 characters ends in one `?` within that length. A statement cut that way
-  never counts toward `REPEATED_QUERY`. If you exclude `datasource-micrometer-opentelemetry` from
-  the starter, a stored-procedure call shows its SQL as written.
+  never counts toward `REPEATED_QUERY`.
 - Formatted lays the SQL out over several lines. It needs Hibernate on the classpath.
 - Bind parameters are listed under the statement, masked like the SQL.
   {% include facts/bind-values.md -%}
