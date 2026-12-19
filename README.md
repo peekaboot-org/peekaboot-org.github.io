@@ -220,8 +220,11 @@ python3 generate_social.py && python3 verify_social.py
 two-colour blend of `#66b327` and `#263238`, so it recolours for dark surfaces by lifting
 the ink to `#e6edf3`, the same swap `logo-mark-dark.png` already makes, applied at full
 resolution. The cards themselves are laid out in `social_card.html` in the dark-theme
-tokens from `tokens.css` and screenshotted by headless Chromium at the exact target size;
-`verify_social.py` then checks every output's dimensions, background and alpha.
+tokens from `tokens.css` and screenshotted by headless Chromium at the exact target size.
+They set their text in Geist and Geist Mono, copied from the product's `vendor/geist` into
+`../assets/fonts`, so every host renders them alike. The generator stops if either font
+fails to load. `verify_social.py` then checks every output's dimensions, background and
+alpha.
 
 | File | Size | Where it goes |
 | --- | --- | --- |
