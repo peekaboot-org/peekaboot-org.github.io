@@ -97,13 +97,24 @@ management:
 
 ## A test sees an extra Logback root appender {#extra-root-appender}
 
-**Cause:** while tracing is on, Peekaboot adds an appender named `peekaboot` to the Logback root
-logger. A test that asserts the root logger's appenders, such as a production logging
-configuration test, sees it. With cached test contexts there can be several, and their number
-depends on test order.
+**Cause:** the Logback root logger is shared by the whole JVM. In a test run, a cached Spring test
+context leaves its `peekaboot` appender on the root logger, and later contexts in the same JVM see
+it. The number of appenders named `peekaboot` depends on test order.
 
-**Fix:** look appenders up by name, or skip the ones named `peekaboot`, instead of asserting
-the count or the full list.
+**Fix:** a test that asserts on the root logger's appenders filters out every appender named
+`peekaboot` first.
+
+```java
+import ch.qos.logback.classic.Logger;
+import java.util.ArrayList;
+import java.util.List;
+import org.slf4j.LoggerFactory;
+
+Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+List<String> appenders = new ArrayList<>();
+root.iteratorForAppenders().forEachRemaining(appender -> appenders.add(appender.getName()));
+appenders.removeIf("peekaboot"::equals);
+```
 
 ## A trace shows a TRUNCATED badge or fewer queries than expected {#traces-tab-truncated}
 
