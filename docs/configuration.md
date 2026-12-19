@@ -373,6 +373,33 @@ On your own machine these defaults are harmless. Check them before `peekaboot.en
 anywhere other people can reach. See [Production use]({{ '/docs/in-production/' | relative_url }}).
 </div>
 
+## Renamed keys and changed defaults {#renamed-keys}
+
+An old key is ignored without a message, except the two 1.7.0 tracing switches, whose old plain value stops startup.
+
+| Release | Before | From then on |
+|---|---|---|
+| 1.2.0 | `peekaboot.ui.tracing.slow-span-threshold-ms` | `peekaboot.tracing.slow-span-threshold-ms` |
+| 1.2.0 | `peekaboot.ui.tracing.very-slow-span-threshold-ms` | `peekaboot.tracing.very-slow-span-threshold-ms` |
+| 1.2.0 | `peekaboot.ui.tracing.slow-query-threshold-ms` | `peekaboot.tracing.slow-query-threshold-ms` |
+| 1.2.0 | `peekaboot.dev-toolbar` | [`peekaboot.dev-toolbar.enabled`](#peekaboot) |
+| 1.2.0 | `peekaboot.enable-unmasking` | [`peekaboot.unmasking.enabled`](#peekaboot) |
+| 1.3.0 | `peekaboot.insights.persistence.interval` defaults to `1m` | defaults to `5m` |
+| 1.3.0 | Peekaboot sets `management.info.env.enabled`, `management.info.java.enabled`, `management.info.os.enabled` and `management.info.process.enabled` | Peekaboot sets none of them |
+| 1.3.0 | `jdbc.datasource-proxy.enabled` defaults to `true` | defaults to `false` while Peekaboot is off |
+| 1.4.0 | `peekaboot.insights.persistence.interval` defaults to `5m` | defaults to `1m` |
+| 1.5.0 | `management.metrics.observations.include-active-long-task-timer` keeps Spring Boot's default | `true` while Peekaboot is on in a servlet application |
+| 1.7.0 | `peekaboot.tracing.slow-trace-threshold-ms` | [`peekaboot.tracing.slow-trace-threshold`](#peekaboottracing) |
+| 1.7.0 | `peekaboot.tracing.slow-span-threshold-ms` | [`peekaboot.tracing.slow-span-threshold`](#issue-thresholds) |
+| 1.7.0 | `peekaboot.tracing.very-slow-span-threshold-ms` | [`peekaboot.tracing.very-slow-span-threshold`](#issue-thresholds) |
+| 1.7.0 | `peekaboot.tracing.slow-query-threshold-ms` | [`peekaboot.tracing.slow-query-threshold`](#issue-thresholds) |
+| 1.7.0 | `peekaboot.tracing.async` | [`peekaboot.tracing.async.enabled`](#peekaboottracing) |
+| 1.7.0 | `peekaboot.tracing.event-listeners` | [`peekaboot.tracing.event-listeners.enabled`](#peekaboottracing) |
+| 1.7.0 | `peekaboot.insights.persistence.interval` | [`peekaboot.storage.insights.interval`](#peekabootstorage) |
+| 1.7.0 | `peekaboot.insights.persistence.max-age` | [`peekaboot.storage.insights.max-age`](#peekabootstorage) |
+| 1.7.0 | `peekaboot.remote-access.enabled` | removed; [`peekaboot.security.enabled=true`](#peekabootsecurity) lets other machines in behind a sign-in |
+| 1.7.0 | `peekaboot.tracing.bind-parameters.enabled` on everywhere | on for a local run and a test, off on a deployment |
+
 ## Examples {#worked-examples}
 
 ### A longer, coarser insights history {#a-longer-coarser-insights-history}
