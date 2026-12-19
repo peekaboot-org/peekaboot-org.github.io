@@ -36,6 +36,8 @@ them anywhere else.
 | [`/peekaboot/api/traces`](#trace-list) | `limit`, `cursor`, `bucket`, `rootActionType`, `rootOperation`, `route`, `path`, `statusCode`, `outcome`, `minDurationMs`, `since`, `until`, `view` | `200`, `400` |
 | [`/peekaboot/api/traces/{traceId}`](#single-trace) | none | `200`, `400`, `404` |
 | [`/peekaboot/api/logs`](#log-search) | `level`, `q`, `logger`, `traceId`, `traced`, `since`, `until`, `limit`, `cursor` | `200`, `400` |
+| [`/peekaboot/api/health/history`](#health-history) | `since`, `until`, `limit`, `cursor` | `200`, `400` |
+| [`/peekaboot/api/health/history/{id}`](#health-history) | none | `200`, `400`, `404` |
 | [`/peekaboot/api/routes`](#routes) | none | `200`, `400` |
 | [`/peekaboot/api/errors`](#error-digest) | `since`, `route` | `200`, `400` |
 | [`/peekaboot/api/health`](#health) | none | `200`, `400`, `503` |
@@ -125,6 +127,7 @@ it uses. The dashboard shows or hides its tabs from it.
 | `unmaskingEnabled` | `peekaboot.unmasking.enabled` is on. The "Show secrets" toggle depends on it. |
 | `insights` | The Insights endpoints exist. |
 | `lifecycle` | The `/peekaboot/api/lifecycle/**` endpoints exist (`peekaboot.lifecycle.enabled`). Drives the Lifecycle tab. |
+| `health` | The `/peekaboot/api/health` endpoints exist. Drives the Health tab. |
 | `slowSpanThresholdMs`, `verySlowSpanThresholdMs`, `slowQueryThresholdMs` | The effective thresholds from [`peekaboot.tracing`]({{ '/docs/configuration/' | relative_url }}#issue-thresholds). |
 | `maskLiteral` | The string masked values are replaced with, `******`. |
 
@@ -544,7 +547,7 @@ The digest:
 connects to and what Peekaboot has seen go wrong lately:
 
 ```
-{status, components: {<name>: {status, durationMs, details, components, connection}}, problems, windowMs,
+{status, components: {<name>: {status, durationMs, timedOut, details, components, connection}}, problems, windowMs,
  traces: {errors, slow}, failures: [...]}
 ```
 
@@ -557,6 +560,9 @@ reports no `details`.
 `durationMs` is how long the component's check took, in milliseconds. A group's is its slowest
 child's. It is `null` where Spring Boot's health setup is not auto-configured. The deadline below
 does not apply there either.
+
+`timedOut` is `true` where the check was still running at the deadline below, which then reads
+`DOWN`. A group's is `true` where any child's is.
 
 `connection` says what a component connects to. It comes from your configuration, so it is there
 while the target is down. It is `null` for a component Peekaboot cannot describe.
@@ -617,11 +623,47 @@ once. A check still running then reads `DOWN` with `details.error` `Timed out af
 call answers `503`. The check is left to finish: Peekaboot logs a WARN when it misses the deadline
 and another with its answer and duration when it ends. A call that arrives while that check still
 runs waits for it instead of starting another. A check that throws reads `DOWN` with the error in
-`details.error`. Keep the timeout below your monitor's.
+`details.error`. Keep the timeout below your monitor's. Every call is listed in the [health history](#health-history).
 
 The report lists the checks Spring Boot registered. A `HealthEndpoint` bean of your own does not
 change it. Declare a custom check as a `HealthIndicator` bean. Checks run at the same time, each
 on a thread of its own, so an indicator sees neither the request's security context nor its MDC.
+
+## Health history {#health-history}
+
+`GET /peekaboot/api/health/history` lists the calls to `/peekaboot/api/health` of the last 24
+hours, newest first. A call the client gave up on is listed too. The history holds at most
+10,000 calls, starts empty after a restart and leaves out its own requests.
+
+| Parameter | Values | Default |
+|---|---|---|
+| `since`, `until` | ISO-8601 instants bounding the call's `start`, `since` in and `until` out | none |
+| `limit` | 1 to 10000 | `100` |
+| `cursor` | The `next` of an earlier response | none, the first page |
+
+The response is `{calls, next}`. `next` works as on the [trace list](#trace-list-paging).
+
+```
+{calls: [{id, start, durationMs, status, httpStatus, timedOut,
+          checks: [{name, status, durationMs, timedOut}]}], next}
+```
+
+`start` is when the call began, `durationMs` how long it took to answer, and `status` and
+`httpStatus` what it answered. `timedOut` is `true` where any check hit the deadline. `checks`
+holds every check of the call that is not a group, in the report's order and without details. A
+check inside a group is named `group/check`. Groups are not listed.
+
+`GET /peekaboot/api/health/history/{id}` returns one call: its fields above, without `checks`,
+and `components` as `/peekaboot/api/health` shows them, details included. An `id` the history
+does not hold answers `404`. Such an id is unknown, older than 24 hours or beyond the 10,000
+kept, or it is from before the application restarted.
+
+The slowest calls of the last day:
+
+```bash
+curl -s "$BASE/peekaboot/api/health/history?limit=10000" \
+  | jq '.calls | sort_by(-.durationMs) | .[:3] | map({start, durationMs, status, timedOut})'
+```
 
 ## Metric charts {#the-insights-endpoints}
 

@@ -136,6 +136,13 @@ curl -s -G "$BASE/peekaboot/api/insights/data" --data-urlencode 'level=1' | jq '
 
 An empty `problems` list means no rule reached its threshold.
 
+The three slowest calls to the health endpoint of the last 24 hours, and whether a check timed out:
+
+```bash
+curl -s "$BASE/peekaboot/api/health/history?limit=10000" \
+  | jq '.calls | sort_by(-.durationMs) | .[:3] | map({start, durationMs, status, timedOut})'
+```
+
 [Full recipe](https://github.com/peekaboot-org/peekaboot-skills/blob/HEAD/skills/peekaboot/references/health-over-time.md)
 
 ### Search the logs {#log-search}

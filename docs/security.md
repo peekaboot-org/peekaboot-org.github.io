@@ -167,6 +167,7 @@ This is the complete list. Anyone who can reach `/peekaboot/**` can read all of 
 | Every resolved property source, key and value | Environment tab | By key and by value shape |
 | Every `@ConfigurationProperties` value | Config tab | By key and by value shape |
 | Health status and per-component detail, custom indicators included | Overview | By key and by value shape |
+| Every call to `/peekaboot/api/health` of the last 24 hours, up to 10,000, with each component's status and details | Health tab, `/peekaboot/api/health/history/**` | By key and by value shape. The history starts empty after a restart. |
 | Build metadata (`info.build`) | Overview | By key and by value shape |
 | Git branch, commit id and commit time of the application's own `git.properties` | Overview | No. Peekaboot passes on only these three entries, so a remote URL or committer address never shows. |
 | Datasource host, port, database name, user, product and driver version | Overview | Connection parameters only. The user is shown as is. Host and database name are hidden where the JDBC URL could carry a credential in them, under the same rules as the [health report]({{ '/docs/api/' | relative_url }}#health). |

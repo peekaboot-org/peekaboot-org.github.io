@@ -47,7 +47,7 @@ Timezone, language and theme are remembered per browser.
 The URL hash holds the tab, the open trace and the filters. Copy the address bar to share a
 view.
 
-- `#environment` opens that tab. The ids are `overview`, `insights`, `lifecycle`, `traces`,
+- `#environment` opens that tab. The ids are `overview`, `insights`, `lifecycle`, `health`, `traces`,
   `meters`, `environment`, `flyway`, `liquibase`, `loggers`, `config` and `scheduled-tasks`.
   Any other id opens Overview.
 - `#traces/<traceId>` opens that trace's detail on its Spans tab. Append `/request`,
@@ -124,6 +124,36 @@ History across restarts needs
 [`peekaboot.storage.enabled`]({{ '/docs/configuration/' | relative_url }}#peekabootstorage),
 on by default for a local run. Without it the tab shows the current run only. With
 `peekaboot.lifecycle.enabled: false` the tab is hidden.
+
+## Health {#health}
+
+Health charts every call to `/peekaboot/api/health` of the last 24 hours, one mark each. Each
+mark sits at the call's duration, on a log scale. A dashed line shows the slow threshold.
+Healthy calls are small grey marks. Slow calls, problem calls and calls with a check that timed
+out each have a mark of their own, and the legend names them.
+
+- **Slow from** sets the threshold: 500 ms, 1 s or 5 s. A call is slow when it took at least
+  that long to answer.
+- **Show** filters the table: all calls, problems only (a call that is not `UP` or that timed
+  out), or slow calls.
+
+The table lists the newest 50 calls that match, with **Load more** for the next 50.
+
+| Column | What it shows |
+|---|---|
+| Time | When the call started |
+| Duration | How long it took to answer |
+| Status | The status it answered, with a **timed out** badge where a check hit the deadline |
+| HTTP | The HTTP status it answered |
+| Slow checks | Each check at or over the threshold that is not a group, with its duration |
+
+A row opens to every component of that call, nested ones included, with its status, duration,
+a **timed out** badge and its details. A check at or over the threshold is marked **slow**.
+A group is never marked slow, only the checks inside it.
+Clicking a mark on the chart opens its row, and switches the filter to all calls where the
+filter would hide it.
+
+The [API]({{ '/docs/api/' | relative_url }}#health-history) serves the same history.
 
 ## Traces {#traces}
 
@@ -222,6 +252,7 @@ grouped by type: cron, fixed delay, fixed rate and custom trigger.
 | Environment | Always | none |
 | Insights | A Micrometer `MeterRegistry` bean exists | `peekaboot.insights.enabled` |
 | Lifecycle | Always, unless switched off | `peekaboot.lifecycle.enabled` |
+| Health | Always, unless the application excludes Peekaboot's health auto-configuration | none |
 | Traces | The trace store exists. Without the OpenTelemetry SDK on the classpath the tab explains what to add instead of listing traces | `peekaboot.tracing.enabled` |
 | Meters | A Micrometer `MeterRegistry` bean exists | none |
 | Flyway | At least one Flyway migration exists | none |
