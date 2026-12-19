@@ -145,4 +145,6 @@ curl -s -G "$BASE/peekaboot/api/logs" --data-urlencode 'level=WARN' --data-urlen
   | jq '.logs[] | {timestamp, level, logger, message, traceId}'
 ```
 
+Add `--data-urlencode 'traced=false'` to list only lines written outside any trace.
+
 [Full recipe](https://github.com/peekaboot-org/peekaboot-skills/blob/HEAD/skills/peekaboot/references/log-search.md)

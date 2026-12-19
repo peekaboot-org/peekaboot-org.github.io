@@ -35,7 +35,7 @@ them anywhere else.
 | [`/peekaboot/api/metrics`](#meters) | `name` | `200`, `400` |
 | [`/peekaboot/api/traces`](#trace-list) | `limit`, `cursor`, `bucket`, `rootActionType`, `rootOperation`, `route`, `path`, `statusCode`, `outcome`, `minDurationMs`, `since`, `until`, `view` | `200`, `400` |
 | [`/peekaboot/api/traces/{traceId}`](#single-trace) | none | `200`, `400`, `404` |
-| [`/peekaboot/api/logs`](#log-search) | `level`, `q`, `logger`, `traceId`, `since`, `until`, `limit`, `cursor` | `200`, `400` |
+| [`/peekaboot/api/logs`](#log-search) | `level`, `q`, `logger`, `traceId`, `traced`, `since`, `until`, `limit`, `cursor` | `200`, `400` |
 | [`/peekaboot/api/routes`](#routes) | none | `200`, `400` |
 | [`/peekaboot/api/errors`](#error-digest) | `since`, `route` | `200`, `400` |
 | [`/peekaboot/api/health`](#health) | none | `200`, `400`, `503` |
@@ -448,9 +448,12 @@ them, newest first in the order they were captured.
 | `q` | Text the line's message or stack trace contains, in any case | none |
 | `logger` | The start of the logger's name, as written | none |
 | `traceId` | One trace's id | every trace and the lines outside traces |
+| `traced` | `true` lists only lines inside a trace, `false` only lines outside any trace, in any case. Refused together with `traceId` | both |
 | `since`, `until` | ISO-8601 instants bounding the line's `timestamp`, `since` in and `until` out | none |
 | `limit` | 1 to 10000 | `100` |
 | `cursor` | The `next` of an earlier response | none, the first page |
+
+A `traced` value other than `true` or `false` answers `400`, and a blank one counts as absent.
 
 The response is `{logs, next}`, each entry a [log line](#log-fields). With tracing off, `logs`
 is empty and `next` is `null`. `next` works as on the [trace list](#trace-list-paging).
