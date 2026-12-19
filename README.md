@@ -224,14 +224,21 @@ tokens from `tokens.css` and screenshotted by headless Chromium at the exact tar
 They set their text in Geist and Geist Mono, copied from the product's `vendor/geist` into
 `../assets/fonts`, so every host renders them alike. The generator stops if either font
 fails to load. `verify_social.py` then checks every output's dimensions, background and
-alpha.
+alpha. It also checks that each profile banner shows the mark alone, centred, and that the
+YouTube banner keeps it inside the centred strip every device shows.
+
+Only the two link previews carry the name and tagline, since they appear on their own. A
+profile banner sits right above the account's name and bio and is cropped differently on
+every device, so it shows the mark and nothing else.
 
 | File | Size | Where it goes |
 | --- | --- | --- |
 | `social/og.png` | 1200×630 | `og:image`, read by X, LinkedIn, Facebook, Slack, Discord, Mastodon and Bluesky |
 | `social/github-social-preview.png` | 1280×640 | GitHub repo and org *Settings → Social preview* |
-| `social/x-header.png` | 1500×500 | X profile banner |
+| `social/x-header.png` | 1500×500 | X, Bluesky and Mastodon profile banner |
 | `social/linkedin-cover.png` | 1128×191 | LinkedIn page cover |
+| `social/youtube-banner.png` | 2560×1440 | YouTube channel banner |
+| `social/facebook-cover.png` | 1702×630 | Facebook Page cover, twice Meta's 851×315 |
 | `social/avatar-512.png` | 512×512 | Avatar for light chrome; transparent |
 | `social/avatar-512-dark.png` | 512×512 | Avatar for dark chrome: GitHub dark, Discord, Mastodon |
 | `apple-touch-icon.png` | 180×180 | `rel="apple-touch-icon"`; opaque, since iOS composites it |
