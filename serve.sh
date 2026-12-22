@@ -101,7 +101,7 @@ readonly SETUP='bundle config set --local path vendor/bundle \
 
 if [ "$build_only" = true ]; then
     echo "Building into _site/ ..."
-    "${JEKYLL_RUN[@]}" "$IMAGE" sh -c "$SETUP && bundle exec jekyll build --trace"
+    "${JEKYLL_RUN[@]}" -e JEKYLL_ENV=production "$IMAGE" sh -c "$SETUP && bundle exec jekyll build --trace"
     echo
     echo "Built into _site/. Run ./serve.sh to browse it."
     exit 0

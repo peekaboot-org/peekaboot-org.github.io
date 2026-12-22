@@ -420,3 +420,28 @@ test('the toolbar zoom is decorative', () => {
     assert.ok(!docs.includes('pk-zoomed-shot') && !docs.includes('toolbar-bar'),
         'the docs page keeps the plain shot');
 });
+
+// The id is in _config.yml, and the relative path keeps the script on the site's own host.
+test("every page loads Plausible from the site's own host", () => {
+    const config = readFileSync(join(SITE_ROOT, '_config.yml'), 'utf8');
+    const script = /^plausible_script: (\/js\/pa-[\w-]+\.js)$/m.exec(config)?.[1];
+    assert.ok(script, '_config.yml names no plausible_script path');
+
+    const wrong = builtPages().filter((urlPath) => {
+        const page = html(urlPath);
+        return page.split(`<script async src="${script}"></script>`).length !== 2
+            || !page.includes('plausible.init({ endpoint: "/api/event" })');
+    });
+
+    assert.deepEqual(wrong, []);
+});
+
+test('the preview loads no Plausible', () => {
+    const head = source('_includes', 'head.html');
+    const production = /\{% if jekyll\.environment == "production" %\}(.*?)\{% endif %\}/.exec(head);
+    const elsewhere = head.replace(production?.[0] ?? '', '');
+
+    assert.ok(production?.[1].includes('site.plausible_script'), 'the script is for production only');
+    assert.ok(production[1].includes('plausible.init('), 'the init is for production only');
+    assert.ok(!/plausible/i.test(elsewhere), 'nothing of Plausible is outside the condition');
+});

@@ -10,12 +10,13 @@ and reloading the browser as you edit:
 
 ```bash
 ./serve.sh              # build, serve, watch for edits
-./serve.sh --build      # build into _site/ and exit
+./serve.sh --build      # build into _site/ as Pages does, and exit
 PORT=8080 ./serve.sh    # serve somewhere else
 BIND=0.0.0.0 ./serve.sh # let other machines reach the preview
 ```
 
 The preview answers this machine only, unless `BIND` names another address to publish it on.
+Only `--build` sets `JEKYLL_ENV=production`, as Pages does, so the preview loads no Plausible.
 
 Everything runs in Docker, so no Ruby, Bundler or Node is needed on your machine. Docker
 does have to be running. The first run takes a minute installing gems into `vendor/bundle`
@@ -34,6 +35,12 @@ Two things you may notice, neither a problem:
 - The container runs as your own user, so nothing it writes is root-owned. If an earlier raw
   `docker run` left root-owned files behind, the script detects and repairs that on startup
   rather than failing with a permission error you can't clear without `sudo`.
+
+## Hosting
+
+`www.peekaboot.org` goes through Cloudflare to nginx on h1r2. nginx passes the site's pages on
+from GitHub Pages, its origin, and `/js/pa-8fl_NmsHb6ucMpy1XEsiD.js` and `/api/event` on to our
+own Plausible. The script's path, with its id, is `plausible_script` in `_config.yml`.
 
 ## Checks
 
@@ -271,9 +278,10 @@ Everything in this repo is ready. What is left happens outside it:
 
 1. In the repo's Settings → Pages, **Source** must be *Deploy from a branch*, branch
    `main`, folder `/ (root)`. There is no Actions workflow to fall back on.
-2. The `www` host is live, served through Cloudflare in front of Pages. The apex
-   `peekaboot.org` answers `301` to the `www` host. Enable **Enforce HTTPS** once a
-   certificate covers whatever the final arrangement is.
+2. DNS and the proxy for the `www` host are set up in Cloudflare and on h1r2, see
+   [Hosting](#hosting). The apex `peekaboot.org` answers `301` to the `www` host.
+3. **Enforce HTTPS** stays off in Settings → Pages, because Pages holds no certificate for
+   `www`. nginx fetches from Pages over HTTPS, and h1r2 redirects plain HTTP.
 
 ## License
 

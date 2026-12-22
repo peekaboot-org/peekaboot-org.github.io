@@ -59,3 +59,10 @@ test('serve.sh --build names no file to open', () => {
     assert.ok(!stdout.includes('_site/index.html'), stdout);
     assert.ok(stdout.includes('./serve.sh'), stdout);
 });
+
+test('only --build builds for production', () => {
+    const production = '-e JEKYLL_ENV=production';
+
+    assert.ok(serve(['--build']).includes(production), '--build sets it');
+    assert.ok(!serve([]).includes(production), 'the preview does not');
+});
