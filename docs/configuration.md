@@ -358,6 +358,7 @@ Anything you set yourself wins. Peekaboot sets no `spring.task.execution.*` prop
 |---|---|---|---|---|
 | `management.otlp.metrics.export.enabled` | `true` | `false` | always | Metrics are not pushed to `localhost:4318`. Nothing leaves the process unless you opt in. |
 | `jdbc.datasource-proxy.enabled` | `true` (datasource-micrometer's own) | `false` | Peekaboot off | None of your DataSources is wrapped. Set it to `true` if you use datasource-micrometer yourself. |
+| `jdbc.datasource-proxy.type` | `SPRING_PROXY` (datasource-micrometer's own) | `PROXY` | `peekaboot.enabled`, servlet web application | Each Connection, Statement and ResultSet gets a plain JDK proxy, which costs less per query. Set `SPRING_PROXY` if Spring Cloud refresh or other code must unwrap your DataSource. |
 | `management.tracing.sampling.probability` | `0.1` | `1.0` | `peekaboot.enabled`, servlet web application | Every request reaches the Traces tab, and every exporter you configured. |
 | `spring.jpa.properties[hibernate.generate_statistics]` | `false` (Hibernate's own) | `true` | `peekaboot.enabled`, servlet web application | The `hibernate.*` panels on Insights get data. Hibernate statistics carry a runtime cost. |
 | `management.observations.annotations.enabled` | `false` | `true` | `peekaboot.enabled`, servlet web application | `@Observed`, `@Timed` and `@Counted` work without extra wiring and record for every registry and exporter you configured. |
@@ -399,6 +400,7 @@ An old key is ignored without a message, except the two 1.7.0 tracing switches, 
 | 1.7.0 | `peekaboot.insights.persistence.max-age` | [`peekaboot.storage.insights.max-age`](#peekabootstorage) |
 | 1.7.0 | `peekaboot.remote-access.enabled` | removed; [`peekaboot.security.enabled=true`](#peekabootsecurity) lets other machines in behind a sign-in |
 | 1.7.0 | `peekaboot.tracing.bind-parameters.enabled` on everywhere | on for a local run and a test, off on a deployment |
+| 1.8.0 | `jdbc.datasource-proxy.type` keeps datasource-micrometer's default `SPRING_PROXY` | `PROXY` while Peekaboot is on in a servlet application |
 
 ## Examples {#worked-examples}
 
