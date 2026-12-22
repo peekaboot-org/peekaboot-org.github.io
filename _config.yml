@@ -11,6 +11,8 @@ theme: null
 repository_url: https://github.com/peekaboot-org/peekaboot
 demo_url: https://demo.peekaboot.org/
 petclinic_url: https://petclinic.peekaboot.org/
+# A path, not a URL: nginx on h1r2 passes it to our Plausible, so the script comes from this host.
+plausible_script: /js/pa-8fl_NmsHb6ucMpy1XEsiD.js
 maven_group: org.peekaboot
 maven_artifact: peekaboot-spring-boot-starter
 peekaboot_version: 1.7.0

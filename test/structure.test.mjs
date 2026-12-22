@@ -609,3 +609,21 @@ test('the hero shot keeps its caption off the image', async () => {
 
     assert.ok(gap >= 4, `the caption starts ${gap} px under the image`);
 });
+
+test('a blocked Plausible script leaves no page error', async () => {
+    const page = await browser.newPage();
+    try {
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        let blocked = 0;
+        await page.route('**/js/pa-*', (route) => {
+            blocked++;
+            return route.abort();
+        });
+        await page.goto(site.origin + '/');
+
+        assert.deepEqual({blocked, errors}, {blocked: 1, errors: []});
+    } finally {
+        await page.close();
+    }
+});
