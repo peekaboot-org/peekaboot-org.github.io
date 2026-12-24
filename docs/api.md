@@ -106,7 +106,7 @@ no single parameter is.
 | `400` | A value that is no number, boolean, ISO-8601 instant or language tag, or is outside its range, such as `limit=0`, an `until` not later than `since`, a `route` that does not start with `/`, a missing or out-of-range insights `level`, or an empty id in `series`. `detail` gives the range. | The parameter |
 | `400` | A `cursor` the endpoint did not hand out, or one handed out before the application restarted. | `cursor` |
 | `400` | A parameter the endpoint does not take, or one sent more than once. `detail` lists the parameters it takes, or `none`. | The parameter |
-| `404` | The store does not hold the [trace](#single-trace). | `null` |
+| `404` | The store does not hold the [trace](#single-trace), or the health history does not hold the [call](#health-history). | `null` |
 | `401` | [Peekaboot's guard]({{ '/docs/security/' | relative_url }}#peekaboots-guard) refused the request. | `null` |
 | `403` | A [local run]({{ '/docs/security/' | relative_url }}#who-can-reach-peekaboot) refused a request that does not come from its own machine. `detail` names `peekaboot.security.enabled`. | `null` |
 | `503` | The [insights stream](#the-insights-endpoints) is at its subscriber cap. | `null` |
