@@ -55,7 +55,7 @@ A `./serve.sh` run leaves a development build in `_site`, whose sitemap names th
 address, so build again before the checks.
 
 They need Node. They were written on Node 24, and `playwright-core` asks for 20 or later.
-The checks that open a page drive the Chromium revision of `playwright-core` 1.63.0. If one
+The checks that open a page drive the Chromium revision of `playwright-core` 1.65.2. If one
 reports a missing browser, run `npx playwright-core install chromium` in `test/` once.
 
 The `playwright-core` version follows `playwright.version` in the product's
