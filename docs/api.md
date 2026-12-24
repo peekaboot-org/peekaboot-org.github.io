@@ -16,7 +16,9 @@ them anywhere else.
 - Every response carries `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
 - `spring.jackson.*` does not affect these responses, and Peekaboot does not change your
   application's JSON.
-- All endpoints are `GET`.
+- All endpoints are `GET`. The dashboard's [SQL Studio]({{ '/docs/sql-studio/' | relative_url }}) has
+  endpoints of its own under `/peekaboot/api/sql-studio`. They are no part of this API and can change
+  with any release.
 - An endpoint refuses a query parameter it does not take, and any parameter sent more than once,
   with a `400`. [Endpoints](#endpoints) lists what each one takes.
 - A point in time Peekaboot records is an ISO-8601 string in UTC, such as
@@ -128,6 +130,7 @@ it uses. The dashboard shows or hides its tabs from it.
 | `insights` | The Insights endpoints exist. |
 | `lifecycle` | The `/peekaboot/api/lifecycle/**` endpoints exist (`peekaboot.lifecycle.enabled`). Drives the Lifecycle tab. |
 | `health` | The `/peekaboot/api/health` endpoints exist. Drives the Health tab. |
+| `sqlStudio` | The dashboard has its SQL Studio tab (`peekaboot.sql-studio.enabled`). |
 | `slowSpanThresholdMs`, `verySlowSpanThresholdMs`, `slowQueryThresholdMs` | The effective thresholds from [`peekaboot.tracing`]({{ '/docs/configuration/' | relative_url }}#issue-thresholds). |
 | `maskLiteral` | The string masked values are replaced with, `******`. |
 
@@ -388,8 +391,8 @@ statement}`.
 
 ### Statement fields {#statement-fields}
 
-A span's `statement` is `{text, formatted, parameters, omittedParameterSets}`. Every part is masked
-by value shape.
+A span's `statement` is `{text, formatted, parameters, omittedParameterSets, incomplete}`. Every part
+is masked by value shape.
 
 | Field | Meaning |
 |---|---|
@@ -397,12 +400,15 @@ by value shape.
 | `formatted` | The same SQL formatted for reading. `null` without Hibernate on the classpath, or when formatting failed. |
 | `parameters` | The bind parameters as SQL literals, one list per parameter set. A batch has several sets, a statement without parameters none. Empty while bind values are off, as they are by default on a deployment. |
 | `omittedParameterSets` | How many parameter sets a batch left out of `parameters`. `0` for every other statement. |
+| `incomplete` | `true` where a part of the SQL is missing from `text`: the rest after an unclear literal shows as one `?`, or the statement was over 16,000 characters. |
 
-`parameters` has these limits:
+`parameters` has these limits and marks:
 
 | Limit | Effect |
 |---|---|
 | A value over 1,000 characters | The value is cut. |
+| A value with no SQL literal of its own, such as an array, a LOB or a stream | Its text in quotes, followed by `/* not a literal */`. |
+| A date or time bound with a `Calendar` whose offset differs from the JVM's | The time in the `Calendar`'s zone, followed by its offset, such as `/* UTC+00:00 */`. |
 | More than 100 sets or 16,000 characters of values per statement | The rest is left out and counted in `omittedParameterSets`. |
 | A single set cut short | It ends with a comment counting the parameters left out. |
 

@@ -169,6 +169,7 @@ surviving page's front matter (`jekyll-redirect-from` is enabled in `_config.yml
 | A dashboard tab *rename* | also `docs/troubleshooting.md`, `docs/quick-start.md`, and `docs/api.md` (the `/api/features` flag behind Meters is `metrics`) |
 | `peekaboot-insights-defaults.yml`, or the panel-file schema | `docs/insights.md`, which states the field sets and tabulates the shipped panels |
 | An insights level default, or the memory per series | `_includes/facts/insights-memory.md`, which carries the default figures, `docs/insights.md`, and `docs/configuration.md`, which works an example |
+| What SQL Studio runs, shows or needs, or who can reach it | `docs/sql-studio.md`, `docs/security.md` (*SQL Studio*), `docs/configuration.md`, `docs/troubleshooting.md` |
 | The startup summary's lines, or how a URL in it is built | `docs/configuration.md` (*The URLs in the summary*) |
 | Anything under `peekaboot.storage`, or what the stores write | `_includes/facts/storage-files.md`, `_includes/facts/local-run-disk.md`, `docs/configuration.md`, `docs/security.md`, `docs/insights.md`, `docs/traces.md` |
 | The runs projection, its columns or its badges | `docs/dashboard.md` (*Lifecycle*) |
@@ -199,7 +200,7 @@ Liquibase against them, so every dashboard tab (Flyway and Liquibase history, qu
 traces) has genuine content instead of an empty state.
 
 The tool's file names are canonical: `dashboard-<tab id>-<theme>.png` for the dashboard
-tabs, plus the revealed, trace-detail and toolbar shots (the product repo's
+tabs, plus the SQL Studio plan, revealed, trace-detail and toolbar shots (the product repo's
 `peekaboot-testing-app/README.md` lists them all). This repo uses those names verbatim in
 `assets/img/screenshots/` and as the keys of `_data/screenshots.yml`, which holds each shot's
 alt text. A page shows a shot with `{% include screenshot.html name="dashboard-overview" %}`,

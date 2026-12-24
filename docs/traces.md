@@ -183,6 +183,8 @@ tabs and opens on Spans.
   Substitute parameters puts them in place of the `?` placeholders, for a statement
   with one parameter set that matches its placeholders.
 - Copy SQL copies the SQL as shown.
+- Open in SQL Studio puts the statement into the editor of the [SQL
+  Studio]({{ '/docs/sql-studio/' | relative_url }}#open-from-a-trace) tab, where that tab is on.
 
 Bind parameters are limited per statement to 1,000 characters a value, 100 parameter sets and
 16,000 characters in all. Past a limit they are cut and the statement says how much is omitted.

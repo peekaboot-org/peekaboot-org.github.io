@@ -8,7 +8,8 @@ permalink: /docs/security/
 On a [local run]({{ '/docs/configuration/' | relative_url }}#local-run) Peekaboot's guard is
 off, and Peekaboot answers only the machine it runs on. Anyone on that machine reads everything
 under `/peekaboot/**` without signing in: configuration, environment values, health, logs,
-migrations and full request traces. If other people use that machine, secure `/peekaboot/**` first or turn Peekaboot off.
+migrations and full request traces. With [SQL Studio](#sql-studio) they also read and change your
+databases. If other people use that machine, secure `/peekaboot/**` first or turn Peekaboot off.
 </div>
 
 ## Is Peekaboot GDPR compliant? {#is-peekaboot-gdpr-compliant}
@@ -55,7 +56,9 @@ the logging context (MDC).
   OTLP unless you turn that on. A trace exporter you configure receives every request's spans,
   SQL with its literals as `?` and recorded bind values unmasked.
 - **The browser.** The dashboard keeps only display preferences, such as the theme, in the
-  browser's local storage. It sets no cookie.
+  browser's local storage. SQL Studio keeps the last 20 statements you ran or explained, values
+  included, in the browser tab until you close it. Peekaboot sets no cookie. Your application may start a
+  session, with its own cookie, when SQL Studio asks it for a [CSRF token](#sql-studio-csrf).
 
 ### What you decide {#what-you-decide}
 
@@ -64,6 +67,7 @@ the logging context (MDC).
   and [keeping it out of the
   artifact]({{ '/docs/in-production/' | relative_url }}#keeping-it-out-of-the-artifact-entirely).
 - **Who can read it.** See [who can reach Peekaboot](#who-can-reach-peekaboot).
+- **Whether the dashboard can run SQL.** See [SQL Studio](#sql-studio).
 - **Whether requests are traced.** `peekaboot.tracing.enabled=false` drops traces with their
   headers, parameters and logs. See [`peekaboot.tracing`]({{ '/docs/configuration/' | relative_url }}#peekaboottracing).
 - **Whether bind values are recorded.** `peekaboot.tracing.bind-parameters.enabled` is on for a
@@ -94,7 +98,8 @@ them on and who can reach them.
 - On a local run it answers only the machine it runs on.
 - On a deployment where you turn it on, its [guard](#peekaboots-guard) asks for a password on
   every `/peekaboot/**` request. The application does not start without one.
-- Its API has no endpoint that changes your application.
+- Its [HTTP API]({{ '/docs/api/' | relative_url }}) has no endpoint that changes your application.
+  Only the dashboard's [SQL Studio](#sql-studio) tab can, and it is off on a deployment and in tests.
 - Masked values stay masked unless you [opt in twice](#masking-opt-ins).
 - It [leaves `/actuator` alone](#what-peekaboot-does-not-do), and no page can frame the dashboard.
 
@@ -105,6 +110,7 @@ Each of these matters wherever someone other than you can reach it:
 - The dashboard and API show configuration, environment values, logs and full request traces
   to anyone who gets past the guard or your own security. With the guard off on a deployment,
   your own security is all that stands in front of them.
+- [SQL Studio](#sql-studio) lets them read and change your databases, where it is on.
 - The [error page](#the-error-page) shows the exception message and stack trace while the guard
   is off. Turned on for a deployment with the guard off, every visitor sees them.
 - While it is on, the [dev toolbar](#toolbar-requires-sign-in) is added to every HTML page, for
@@ -160,7 +166,8 @@ What that means for access:
 
 ## What the dashboard and API show {#what-the-dashboard-and-api-expose}
 
-This is the complete list. Anyone who can reach `/peekaboot/**` can read all of it.
+This is the complete list. Anyone who can reach `/peekaboot/**` can read all of it. The rows of your
+databases are in it only where [SQL Studio](#sql-studio) is on.
 
 | Data | Where | Masked |
 |---|---|---|
@@ -173,7 +180,7 @@ This is the complete list. Anyone who can reach `/peekaboot/**` can read all of 
 | Datasource host, port, database name, user, product and driver version | Overview | Connection parameters only. The user is shown as is. Host and database name are hidden where the JDBC URL could carry a credential in them, under the same rules as the [health report]({{ '/docs/api/' | relative_url }}#health). |
 | Process identity: OS user, uid, gid, pid, parent-process chain with command names | Overview | No. Left out with `peekaboot.insights.host-details.enabled=false`. |
 | Machine: CPU count and model, physical memory, max heap, container runtime, every non-local IP address and its hostname | Overview, `runtime.machine` and `runtime.memory` in the API | No. The model, the addresses and hostnames are left out with `peekaboot.insights.host-details.enabled=false`. |
-| Logger levels, configured and effective | Loggers tab | Nothing to mask. The API is GET-only, so levels cannot be changed. |
+| Logger levels, configured and effective | Loggers tab | Nothing to mask. Peekaboot cannot change a level. |
 | Flyway migrations: version, description, script, type, duration, install time, status | Flyway tab | No |
 | Liquibase change sets: execution order, id, author, change log, description, execution date, status | Liquibase tab | No |
 | Scheduled tasks: schedule, last and next run, last failure's exception type and message | Scheduled Tasks tab | Failure text and a custom trigger's description by value shape |
@@ -182,6 +189,7 @@ This is the complete list. Anyone who can reach `/peekaboot/**` can read all of 
 | Up to 30 days of CPU, memory, thread, HTTP, connection-pool and log-event history, and the list of collected meters | Insights tab, `/peekaboot/api/insights/**` | No |
 | Request traces: span tree, span names, timings, tags, the exception and stack trace of a failed span, SQL text and, where recorded, bind parameters | Traces tab, toolbar | Tags, exceptions, SQL and bind parameters by value shape only |
 | Request and response headers, query and form parameters, resolved controller | Traces tab, toolbar | Headers and parameters by key and by value shape, and client-address headers such as `X-Forwarded-For` by name. A value over 4,096 characters is cut. |
+| The rows of any query on your databases, and the connection pool's state | SQL Studio tab | Rows are not. The database's error messages and warnings are, by value shape only. |
 | The message and stack trace of every log event, inside a trace or not, and the names of its logger and thread | Logs tab of a trace, `/peekaboot/api/logs` | Message and stack trace by value shape only. Logger and thread names are shown as is. |
 
 SQL text is shown with its literals replaced by `?`. Bind values are the exception, see below.
@@ -197,6 +205,44 @@ Anyone who reads that header and can reach `/peekaboot/**` can open that request
 `GET /peekaboot/api/traces/{traceId}`.
 
 No page can frame the dashboard.
+
+## SQL Studio {#sql-studio}
+
+[SQL Studio]({{ '/docs/sql-studio/' | relative_url }}) runs SQL with the database user of your
+application. Whoever can open the dashboard can read and change everything that user can. There is no
+separate permission for the tab, and [its results are not
+masked](#what-the-dashboard-and-api-expose). Peekaboot keeps no record of who ran what.
+
+Depending on the database and its user, that includes files and programs on the machine the database
+runs on. An embedded H2 runs inside your application, so there SQL can read your application's files and
+run Java code in it.
+
+On a local run without [Peekaboot's guard](#peekaboots-guard) or your own security, nobody has to sign in.
+Every program and every user on that machine can run SQL here and commit it. On a machine you share, turn
+the tab off with `peekaboot.sql-studio.enabled=false`.
+
+By default SQL Studio is on for a local run only. A deployment that sets `peekaboot.enabled=true` does
+not have it until it also sets `peekaboot.sql-studio.enabled=true`. With the guard off there, Peekaboot
+logs a WARN at startup:
+
+```
+peekaboot.sql-studio.enabled=true on a deployment: whoever your security lets through to the dashboard can run SQL on the application's databases.
+```
+
+The rollback without **Commit changes** guards against accidents. It keeps nobody out, because everyone
+who sees the tab can tick the box. There is no read-only mode. SQL Studio always has your application's
+rights, so leave it off where people must not write.
+
+Another website cannot run SQL through your browser. SQL Studio refuses its requests with a `403`. A
+script on any page of your own application can run SQL, as long as the browser can open the dashboard.
+So can a program that signs in to the dashboard.
+
+### CSRF protection of your application {#sql-studio-csrf}
+
+If your application uses Spring Security with CSRF protection, leave it on. SQL Studio sends your
+application's CSRF token with its requests. Asking for that token can start an HTTP session, also in an
+application that otherwise has none. If a request is refused anyway, see
+[Troubleshooting]({{ '/docs/troubleshooting/' | relative_url }}#sql-studio-refused).
 
 ## What the error page shows {#the-error-page}
 
@@ -389,7 +435,8 @@ guard on does not open the dashboard to another machine. Use an SSH tunnel to th
 
 Replace `httpBasic` with whatever your application uses: form login, OAuth2, a gateway header.
 Use `.authenticated()` instead of `.hasRole(...)` only if every signed-in user may read
-everything listed under [What the dashboard and API show](#what-the-dashboard-and-api-expose).
+everything listed under [What the dashboard and API show](#what-the-dashboard-and-api-expose) and, with
+[SQL Studio](#sql-studio) on, change your data.
 
 ### The dev toolbar asks the reader to sign in {#toolbar-requires-sign-in}
 

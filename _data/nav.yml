@@ -15,6 +15,8 @@
       url: /docs/traces/
     - title: Insights
       url: /docs/insights/
+    - title: SQL Studio
+      url: /docs/sql-studio/
     - title: Dev toolbar
       url: /docs/dev-toolbar/
     - title: Error page

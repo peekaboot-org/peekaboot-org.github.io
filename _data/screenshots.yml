@@ -7,6 +7,8 @@ dashboard-insights: The Insights tab with live line charts of CPU usage and syst
 dashboard-lifecycle: The Lifecycle tab, a table of application runs with start, stop, downtime and build
 dashboard-traces: The Traces tab, a list of traces that can be filtered by root action type
 dashboard-meters: The Meters tab, a filterable list of Micrometer meters
+dashboard-sql-studio: The SQL Studio tab with a data source, the numbers of its connection pool, a query in the editor and a warning above its plan
+dashboard-sql-studio-plan: The SQL Studio tab with a warning that a scan discards most rows, above the plan of a query as a tree of steps with rows, cost and time
 dashboard-environment: The Environment tab with a property source expanded and spring.datasource.password masked
 dashboard-environment-revealed: The same view after Show secrets, with the password in clear text
 dashboard-flyway: The Flyway tab, one row per migration

@@ -1,6 +1,6 @@
 ---
 title: The dashboard
-lead: One tab each for health, live charts, run history, traces, meters, properties, migrations, loggers and schedules.
+lead: One tab each for health, live charts, run history, traces, meters, SQL, properties, migrations, loggers and schedules.
 permalink: /docs/dashboard/
 ---
 
@@ -22,7 +22,8 @@ You do not need to expose anything on `/actuator/**`. The dashboard works with n
 does not hide health components from it.
 
 <div class="pk-callout pk-callout--warning" markdown="1">
-The dashboard shows your configuration and environment. Read
+The dashboard shows your configuration and environment, and SQL Studio can change your databases.
+Read
 [Security]({{ '/docs/security/' | relative_url }}#securing-the-dashboard) and
 [Production use]({{ '/docs/in-production/' | relative_url }}) before you turn
 it on anywhere but your own machine.
@@ -48,7 +49,7 @@ The URL hash holds the tab, the open trace and the filters. Copy the address bar
 view.
 
 - `#environment` opens that tab. The ids are `overview`, `insights`, `lifecycle`, `health`, `traces`,
-  `meters`, `environment`, `flyway`, `liquibase`, `loggers`, `config` and `scheduled-tasks`.
+  `meters`, `sql-studio`, `environment`, `flyway`, `liquibase`, `loggers`, `config` and `scheduled-tasks`.
   Any other id opens Overview.
 - `#traces/<traceId>` opens that trace's detail on its Spans tab. Append `/request`,
   `/spans`, `/queries` or `/logs` to open another tab.
@@ -180,6 +181,15 @@ filterable by name or tag. A meter name from this list is what you put in a
 [panel file series]({{ '/docs/insights/' | relative_url }}#configuring-panels) to chart it on
 Insights. With `peekaboot.insights.host-details.enabled=false` it leaves out the `disk.*` meters.
 
+## SQL Studio {#sql-studio}
+
+{% include screenshot.html name="dashboard-sql-studio" %}
+
+SQL Studio runs SQL on your application's data sources and shows how the database executes a
+statement. It rolls each statement back unless you ask for a commit, which [does not undo
+everything]({{ '/docs/sql-studio/' | relative_url }}#after-a-rollback).
+[SQL Studio]({{ '/docs/sql-studio/' | relative_url }}) covers running, committing, plans and limits.
+
 ## Environment {#environment}
 
 {% capture caption %}Masked by default.{% endcapture %}
@@ -255,6 +265,7 @@ grouped by type: cron, fixed delay, fixed rate and custom trigger.
 | Health | Always, unless the application excludes Peekaboot's health auto-configuration | none |
 | Traces | The trace store exists. Without the OpenTelemetry SDK on the classpath the tab explains what to add instead of listing traces | `peekaboot.tracing.enabled` |
 | Meters | A Micrometer `MeterRegistry` bean exists | none |
+| SQL Studio | A `DataSource` bean exists. On by default for a local run only | `peekaboot.sql-studio.enabled` |
 | Flyway | At least one Flyway migration exists | none |
 | Liquibase | At least one Liquibase change set exists | none |
 | Loggers | Logger data is available | none |

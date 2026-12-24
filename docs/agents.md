@@ -4,9 +4,9 @@ lead: How an AI coding agent or a script reads Peekaboot over HTTP.
 permalink: /docs/agents/
 ---
 
-An agent that debugs your application through Peekaboot needs HTTP and nothing else. Everything
-the dashboard shows is JSON under `/peekaboot/api`, with Peekaboot's own verdicts such as a
-trace's cause, its issues and the routes that fail.
+An agent that debugs your application through Peekaboot needs HTTP and nothing else. What
+the dashboard shows is JSON under `/peekaboot/api`, apart from its SQL Studio tab, with
+Peekaboot's own verdicts such as a trace's cause, its issues and the routes that fail.
 
 ## Install the skill {#install-the-skill}
 

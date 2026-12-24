@@ -32,7 +32,8 @@ reaches a deployment or a machine other people use:
    [`SecurityFilterChain`]({{ '/docs/security/' | relative_url }}#securing-the-dashboard) in
    front first.
 1. **Mind the network.** Whoever passes reads everything under [what the dashboard and API
-   show]({{ '/docs/security/' | relative_url }}#what-the-dashboard-and-api-expose), and
+   show]({{ '/docs/security/' | relative_url }}#what-the-dashboard-and-api-expose). With [SQL
+   Studio]({{ '/docs/security/' | relative_url }}#sql-studio) on, they can also change your data.
    `management.endpoints.web.exposure` does not affect `/peekaboot/**`. Use an internal-only
    ingress, a VPN, or a proxy that forwards `/peekaboot/**` only from trusted sources. Serve the
    application over HTTPS, because the password travels with every request.
@@ -53,6 +54,8 @@ On that deployment, this covers the first two:
   `management.metrics.observations.include-active-long-task-timer` yourself where you want Spring
   Boot's values. See the [Spring Boot defaults Peekaboot
   changes]({{ '/docs/configuration/' | relative_url }}#what-peekaboot-sets-in-your-application).
+- Leave [SQL Studio]({{ '/docs/security/' | relative_url }}#sql-studio) off. It is off on a deployment
+  unless you set `peekaboot.sql-studio.enabled=true`.
 - Leave `peekaboot.unmasking.enabled=false`. With it on, anyone who can reach `/peekaboot/**` can
   add `?unmask=true`.
 - Don't treat masking as complete. Log messages, SQL and request data are masked only where a

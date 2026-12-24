@@ -185,8 +185,8 @@ test('the landing page presents the HTTP API', () => {
         ...['/docs/api/', '/docs/agents/', '/llms.txt']
             .filter((href) => !api.markup.includes(`href="${href}"`))
             .map((href) => `a link to ${href} in the API block`),
-        ...['Overview', 'Insights', 'Lifecycle', 'Traces', 'Meters', 'Environment', 'Flyway',
-            'Liquibase', 'Loggers', 'Config', 'Scheduled Tasks']
+        ...['Overview', 'Insights', 'Lifecycle', 'Health', 'Traces', 'Meters', 'SQL Studio',
+            'Environment', 'Flyway', 'Liquibase', 'Loggers', 'Config', 'Scheduled Tasks']
             .filter((tab) => !dashboard.text.includes(tab))
             .map((tab) => `"${tab}" in the Dashboard block`),
     ];

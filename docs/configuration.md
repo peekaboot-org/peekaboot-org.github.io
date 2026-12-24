@@ -26,7 +26,7 @@ These eight cover most setups. Every property is under [Properties](#properties)
 
 ## When Peekaboot is on {#when-peekaboot-is-on}
 
-Six properties default according to how the application was launched.
+Seven properties default according to how the application was launched.
 
 | Property | Local run | Deployment | Test | Turns on |
 |---|---|---|---|---|
@@ -34,12 +34,14 @@ Six properties default according to how the application was launched.
 | `peekaboot.dev-toolbar.enabled` | `true` | `false` | `false` | The toolbar on your HTML pages. |
 | `peekaboot.storage.enabled` | `true` | `false` | `false` | Writing the charts, the run history and the traces to disk. |
 | `peekaboot.error-page.enabled` | `true` | `false` | `false` | The error page in place of Boot's whitelabel page. |
+| `peekaboot.sql-studio.enabled` | `true` | `false` | `false` | The dashboard's SQL Studio tab, which runs SQL on your data sources. |
 | `peekaboot.security.enabled` | `false` | `true` | `false` | Peekaboot's HTTP Basic guard on `/peekaboot/**`. |
 | `peekaboot.tracing.bind-parameters.enabled` | `true` | `false` | `true` | SQL bind values on query spans. |
 
 Any value you set wins, in either direction: `application.yml`, an environment variable or a
 system property. Each property is resolved on its own. Setting `peekaboot.enabled=true` on a
-shared server gives you the dashboard, but no toolbar and no files in that host's home directory.
+shared server gives you the dashboard, but no toolbar, no SQL Studio and no files in that host's home
+directory.
 The guard there needs a password, see [Quick start, on a
 server]({{ '/docs/quick-start/' | relative_url }}#on-a-server).
 
@@ -84,6 +86,8 @@ peekaboot:
   storage:
     enabled: true
   error-page:
+    enabled: true
+  sql-studio:
     enabled: true
   tracing:
     bind-parameters:
@@ -135,6 +139,7 @@ Every feature also needs `peekaboot.enabled=true`.
 | Tracing | `peekaboot.tracing.enabled` (`true`) | A servlet web application. Request-detail and log capture come with it. |
 | Insights | `peekaboot.insights.enabled` (`true`) | A servlet web application with Spring MVC and a Micrometer `MeterRegistry` bean. |
 | Error page | `peekaboot.error-page.enabled` (detected) | A servlet web application with Spring MVC. |
+| SQL Studio | `peekaboot.sql-studio.enabled` (detected) | A servlet web application with Spring MVC and a `DataSource` bean. |
 | Peekaboot's guard | `peekaboot.security.enabled` (detected) | A servlet web application. |
 | Summaries and run history | `peekaboot.lifecycle.enabled` (`true`) | Nothing. The Lifecycle tab and `/peekaboot/api/lifecycle/**` need a servlet web application. |
 | Persisted history and traces | `peekaboot.storage.enabled` (detected) | A writable directory. A failed write logs a warning and Peekaboot carries on in memory. |
@@ -150,7 +155,7 @@ These switches turn on only with `true`, in any case:
 
 `peekaboot.enabled`, `peekaboot.dev-toolbar.enabled`, `peekaboot.storage.enabled`,
 `peekaboot.storage.traces.enabled`, `peekaboot.error-page.enabled`,
-`peekaboot.security.enabled`, `peekaboot.lifecycle.enabled`,
+`peekaboot.sql-studio.enabled`, `peekaboot.security.enabled`, `peekaboot.lifecycle.enabled`,
 `peekaboot.tracing.enabled`, `peekaboot.tracing.async.enabled`, `peekaboot.tracing.event-listeners.enabled`,
 `peekaboot.tracing.bind-parameters.enabled`,
 `peekaboot.insights.enabled`.
@@ -284,6 +289,13 @@ served.
 | `peekaboot.health.timeout` | `10s` | How long `/peekaboot/api/health` waits for the health checks. A check still running then reads `DOWN`, so the call answers `503`. Must be positive; startup fails otherwise. |
 
 See [API, health]({{ '/docs/api/' | relative_url }}#health).
+
+### SQL Studio {#peekabootsqlstudio}
+
+| Property | Default | Effect |
+|---|---|---|
+| `peekaboot.sql-studio.enabled` | detected | Whether the dashboard has its [SQL Studio]({{ '/docs/sql-studio/' | relative_url }}) tab. On for a local run, off for a deployment and a test. Whoever can open the dashboard can then run SQL on your databases, see [Security]({{ '/docs/security/' | relative_url }}#sql-studio). |
+| `peekaboot.sql-studio.timeout` | `30s` | How long a statement may run before it is cancelled, rounded up to whole seconds. Must be positive; startup fails otherwise. |
 
 ### Tracing {#peekaboottracing}
 

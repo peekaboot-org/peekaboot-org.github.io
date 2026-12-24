@@ -187,6 +187,21 @@ in]({{ '/docs/security/' | relative_url }}#toolbar-requires-sign-in).
 See [The dashboard, which tabs
 appear]({{ '/docs/dashboard/' | relative_url }}#conditionally-shown-tabs).
 
+## The SQL Studio tab is missing {#sql-studio-missing}
+
+| Cause | Fix |
+|---|---|
+| The launch is a deployment or a test, or `peekaboot.sql-studio.enabled=false` is set. | Read [Security, SQL Studio]({{ '/docs/security/' | relative_url }}#sql-studio), then set `peekaboot.sql-studio.enabled=true`. |
+| The application has no `DataSource` bean. | None. SQL Studio needs one. |
+
+## SQL Studio refuses to run a statement {#sql-studio-refused}
+
+| Message | Cause | Fix |
+|---|---|---|
+| `SQL Studio answers only requests from its own page.` | A proxy in front of the application changes the `Host` header and serves the dashboard over plain HTTP. | Let the proxy pass `Host` on, or serve the dashboard over HTTPS. |
+| `The application answered HTTP 403 before the request reached SQL Studio. Its CSRF protection is the likely cause. Try again, or reload this page.` | Your application's own security refused the request. | Reload the page, so that SQL Studio reads a new CSRF token. If the message comes back, let a signed-in user send a `POST` to `/peekaboot/**`. |
+| `This statement was already received. It runs only once. It may still be running.` | The browser sent the same statement a second time, for example after the connection broke. | With **Commit changes** ticked, check the data before you run it again. Without it, run it again. |
+
 ## The Insights tab is missing or a panel says "No data" {#insights-tab-missing-or-no-data}
 
 | Symptom | Cause | Fix |
