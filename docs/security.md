@@ -196,7 +196,8 @@ databases are in it only where [SQL Studio](#sql-studio) is on.
 | The rows of any query on your databases, and the connection pool's state | SQL Studio tab | Rows are not. The database's error messages and warnings are, by value shape only. |
 | The message and stack trace of every log event, inside a trace or not, and the names of its logger and thread | Logs tab of a trace, `/peekaboot/api/logs` | Message and stack trace by value shape only. Logger and thread names are shown as is. |
 
-SQL text is shown with its literals replaced by `?`. Bind values are the exception, see below.
+SQL text is shown with its literals replaced by `?`, apart from a LIKE's `escape '\'`. Bind
+values are the exception, see below.
 
 {% include facts/bind-values.md %}
 

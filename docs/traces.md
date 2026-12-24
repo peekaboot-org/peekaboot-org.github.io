@@ -179,7 +179,8 @@ the details you opened. A tab you left with a filter on comes back unfiltered, a
   and a stored-procedure call such as `call p(?)` or `{call p(?)}`. A statement the instrumentation
   did not name is named after its first keyword; a stored-procedure call keeps the name the
   instrumentation gave it, such as `CALL pk_note`. Where a literal's end is unclear, such as at
-  a backslash inside a quoted string, the rest of the statement shows as one `?`, and a
+  a backslash inside a quoted string, the rest of the statement shows as one `?`. A LIKE's `escape '\'`,
+  as Spring Data writes it, stays as written where the database is known, and masking goes on behind it. A
   statement over 16,000 characters ends in one `?` within that length. A statement cut that way
   never counts toward `REPEATED_QUERY`.
 - Formatted lays the SQL out over several lines. It needs Hibernate on the classpath.
