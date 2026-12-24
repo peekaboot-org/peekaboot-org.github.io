@@ -25,7 +25,7 @@ sends data out of the process, and it turns Micrometer's OTLP metrics export off
 - The OpenTelemetry SDK, which the starter brings. An application that uses the Brave bridge
   instead gets an empty Traces tab.
 
-Queries appear for JDBC only. R2DBC is not instrumented. If you instrument your `DataSource`
+SQL appears for JDBC only. R2DBC is not instrumented. If you instrument your `DataSource`
 yourself, exclude the starter's `datasource-micrometer` or set
 `jdbc.datasource-proxy.enabled=false`.
 
@@ -141,7 +141,8 @@ them until you untick Maintenance under Excluded. Over the HTTP API,
 ## The trace detail {#the-trace-view}
 
 Click a row on the Traces tab, or click the dev toolbar, to open a trace's detail. It has four
-tabs and opens on Spans.
+tabs and opens on Spans. A tab opens at its top. When you come back to it, it is where you left it, with
+the details you opened. A tab you left with a filter on comes back unfiltered, at its top.
 
 {% include screenshot.html name="trace-detail" %}
 
@@ -163,12 +164,16 @@ tabs and opens on Spans.
 
 {% include screenshot.html name="trace-detail-queries" %}
 
-**Queries** lists the SQL the trace ran, one row per statement.
+**Queries** lists the database queries the trace ran, one row for each.
 
 - Each row names the database and DataSource the statement ran on, and shows its duration and
   row count. A query at or above `peekaboot.tracing.slow-query-threshold` (default 50ms) is
   marked SLOW.
-- Every statement shows with every string, number, hex and dollar-quoted literal replaced by
+- A call that records no statement, such as a Redis command, shows the command, for example `GET`.
+  A recorded Redis statement is plain text, here and on the Spans tab, without **Copy SQL** and
+  **Open in SQL Studio**. Its values show, apart from credentials masked
+  [by value shape]({{ '/docs/security/' | relative_url }}#what-gets-masked-and-how).
+- Every JDBC statement shows with every string, number, hex and dollar-quoted literal replaced by
   `?`, whichever JDBC instrumentation records it. That includes a plain (non-prepared)
   statement the OpenTelemetry instrumentation cannot parse, such as `TRUNCATE … RESTART IDENTITY`,
   and a stored-procedure call such as `call p(?)` or `{call p(?)}`. A statement the instrumentation
