@@ -163,6 +163,10 @@ What that means for access:
 - **Deployment with `peekaboot.enabled=true`.** Peekaboot's HTTP Basic guard protects every
   `/peekaboot/**` request and needs a password. Switch the guard off to use your own security.
   See [Peekaboot's guard](#peekaboots-guard).
+- **Peekaboot's API on another path.** Your application can serve it a second time, through a handler
+  mapping of its own or a controller that extends one of Peekaboot's. From 1.8.0 the guard asks for the
+  password there too, and a local run without the guard answers only its own machine there. With the guard
+  off on a deployment, your own security must cover that path as well.
 
 ## What the dashboard and API show {#what-the-dashboard-and-api-expose}
 
