@@ -194,6 +194,11 @@ the details you opened. A tab you left with a filter on comes back unfiltered, a
 Bind parameters are limited per statement to 1,000 characters a value, 100 parameter sets and
 16,000 characters in all. Past a limit they are cut and the statement says how much is omitted.
 
+A date or time bound with a `Calendar` shows in the `Calendar`'s time zone. Where that zone's offset
+differs from the JVM's, the value names it, as in `'2026-09-29T09:00' /* UTC+00:00 */`. Hibernate binds
+this way when `hibernate.jdbc.time_zone` is set. A value with no SQL literal of its own, such as an array
+or a LOB, ends with `/* not a literal */`.
+
 **Logs** lists the log lines written while handling the request, filterable by text, level and
 span. A synchronous request that failed with an exception also lists the ERROR line the server
 logs for it, `Servlet.service() for servlet [...] threw exception`.
