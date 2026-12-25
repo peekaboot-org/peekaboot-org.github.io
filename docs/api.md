@@ -328,7 +328,7 @@ dashboard shows a `TRUNCATED` badge when `droppedSpans` is above zero.
 ### Span fields {#span-fields}
 
 Each span is `{spanId, name, kind, startTime, durationMs, selfMs, status, children, tags, events,
-issues, exception, statement, rowCount, asyncEntry}`.
+issues, exception, statement, rowCount, asyncEntry, dataSource}`.
 
 | Field | Meaning |
 |---|---|
@@ -337,6 +337,7 @@ issues, exception, statement, rowCount, asyncEntry}`.
 | `issues` | The span's [issues](#issue-fields). |
 | `exception` | Why the span failed, `{type, message, stackTrace, hiddenFrames, applicationFrames}`. `null` on spans that did not fail. |
 | `statement` | The [statement](#statement-fields) of a database query span. `null` on other spans and when no statement was recorded. |
+| `dataSource` | On a JDBC `connection` span, the HikariCP pool name, else the DataSource name. `null` when neither is known, and on every other span. |
 | `rowCount` | Rows returned by a query, where the JDBC instrumentation reported it. |
 | `asyncEntry` | `true` on the span that starts an async task. |
 
@@ -354,7 +355,7 @@ is under [Traces, issues]({{ '/docs/traces/' | relative_url }}#issues).
 
 | Field | Meaning |
 |---|---|
-| `type` | `SLOW`, `VERY_SLOW`, `SLOW_QUERY`, `REPEATED_QUERY`, `CLIENT_ERROR` or `VALIDATION_FAILED`. |
+| `type` | `SLOW`, `VERY_SLOW`, `SLOW_QUERY`, `REPEATED_QUERY`, `CONNECTION_HELD`, `CLIENT_ERROR` or `VALIDATION_FAILED`. |
 | `severity` | `error` for `VERY_SLOW`, `info` for `VALIDATION_FAILED`, `warning` for the others. |
 | `spanId` | The span the issue is on. |
 | `value` | What the span measured, in `unit`. |
@@ -374,6 +375,16 @@ threshold. Its `spanId` is the span that ran the queries, and it adds four field
 | `count` | How many times it ran, the same number as `value`. |
 | `totalMs` | The queries' durations added up. |
 | `spanIds` | The query spans, earliest start first. |
+
+`CONNECTION_HELD` measures the longest unused stretch in `ms`, in `value`, against the
+threshold. Its `spanId` is the `connection` span, and it adds four fields:
+
+| Field | Meaning |
+|---|---|
+| `dataSource` | The HikariCP pool name, else the DataSource name. `null` when neither is known. |
+| `heldMs` | How long the connection was held, from the pool's hand-over until it was returned. |
+| `unusedMs` | The longest unused stretch, the same number as `value`. |
+| `callSpanIds` | The spans of the calls that ran in that stretch, earliest start first. |
 
 ### Query fields {#query-fields}
 

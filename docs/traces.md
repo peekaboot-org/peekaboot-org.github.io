@@ -236,6 +236,7 @@ An issue marks one span in the tree. The thresholds live under `peekaboot.tracin
 | SLOW | The span's self time reaches the threshold, and it is not VERY_SLOW | `slow-span-threshold` (100ms) | Warning |
 | SLOW_QUERY | A query's duration reaches the threshold | `slow-query-threshold` (50ms) | Warning |
 | REPEATED_QUERY | The span runs the same statement, literals ignored, this many times or more, directly or on JDBC connections it opens | `repeated-query-threshold` (5) | Warning |
+| CONNECTION_HELD | A JDBC connection sits unused this long at a stretch while it is held, for example during an outside call inside a transaction | `held-connection-threshold` (100ms) | Warning |
 | CLIENT_ERROR | The request was answered with a 4xx | none | Warning |
 | VALIDATION_FAILED | A Spring MVC handler rendered a form again with its validation errors, without an exception | none | Info |
 
@@ -244,6 +245,21 @@ reached, see [HTTP API, issue fields]({{ '/docs/api/' | relative_url }}#issue-fi
 
 REPEATED_QUERY finds the N+1 pattern. Statements that differ only in string or number literals
 count as the same. CLIENT_ERROR is raised on the root server span only.
+
+CONNECTION_HELD is raised on the `connection` span. The connection counts as held from when the
+pool hands it over until it is returned. The wait for the pool does not count. It counts as used
+while a statement of the same pool runs or its result is read. Only the longest single stretch
+counts, so a job with many short gaps raises none. The message names the pool and, where a call
+ran in that stretch, the call, such as `This connection of orders-db was held for 371 ms and
+unused for 349 ms at a stretch, during http get. No other request could use it.`
+
+The usual causes are an outside call, such as an HTTP request, mail, a cloud SDK or a message
+send, inside a `@Transactional` method, and slow Java work inside a transaction. With Spring
+Boot's default `spring.jpa.open-in-view=true`, a connection a repository read opened stays with
+the request until it ends, so a later call holds it. With `open-in-view` off, the connection goes
+back right after the read. The first request after a start can raise it once, without a call.
+
+A trace cut at the span limit raises none.
 
 VALIDATION_FAILED is raised on the handler span, once however many forms in its model failed.
 Only a handler that renders a view with the errors raises it. A redirect after the errors raises
@@ -254,8 +270,10 @@ hold the values the visitor typed or the error messages. The issue leaves the tr
 buckets as they are.
 
 The Spans tab colours a span's duration by its SLOW, VERY_SLOW and SLOW_QUERY issues, and marks
-REPEATED_QUERY, CLIENT_ERROR and VALIDATION_FAILED with a badge on their span. An info badge is
-calmer than a warning's.
+REPEATED_QUERY, CONNECTION_HELD, CLIENT_ERROR and VALIDATION_FAILED with a badge on their span.
+An info badge is calmer than a warning's. A connection's row names its pool, such as
+`connection · orders-db`. The CONNECTION_HELD issue in the span's details links to the calls that
+ran in that stretch.
 
 ## Buckets, limits and memory {#the-three-buckets}
 

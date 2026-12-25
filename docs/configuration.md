@@ -330,6 +330,7 @@ These decide the issues on a trace's spans. They do not change what is captured.
 | `peekaboot.tracing.slow-span-threshold` | `100ms` | A span whose self time is at or above this gets SLOW. |
 | `peekaboot.tracing.very-slow-span-threshold` | `500ms` | At or above this a span's self time gets VERY_SLOW instead of SLOW. |
 | `peekaboot.tracing.slow-query-threshold` | `50ms` | A database query at or above this gets SLOW_QUERY and a SLOW label in the Queries tab. |
+| `peekaboot.tracing.held-connection-threshold` | `100ms` | A JDBC connection that sits unused this long at a stretch while held gets CONNECTION_HELD. |
 | `peekaboot.tracing.repeated-query-threshold` | `5` | A span that runs the same statement, literals ignored, this many times or more gets REPEATED_QUERY. At least `2`; a lower value stops startup. |
 
 A bare number is milliseconds. Each threshold must be at least 1ms, and `very-slow-span-threshold`
