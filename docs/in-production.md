@@ -88,6 +88,58 @@ It also adds these while `peekaboot.enabled` and `peekaboot.tracing.enabled` are
 Peekaboot adds no `/actuator` exposure. See [Security, Peekaboot leaves `/actuator`
 alone]({{ '/docs/security/' | relative_url }}#what-peekaboot-does-not-do).
 
+## Measured overhead {#measured-overhead}
+
+Turning Peekaboot on at its default settings changed a Spring PetClinic application like this,
+against the same application without the starter. Each figure is the median of three
+10-minute runs at a steady request rate, after a 5-minute warm-up.
+
+| Without Peekaboot → with it | 50 req/s | 200 req/s | 500 req/s |
+|---|---|---|---|
+| p50 latency, ms | 1.64 → 2.02 (+0.38) | 1.14 → 1.44 (+0.30) | 1.02 → 1.35 (+0.33) |
+| p90 latency, ms | 4.34 → 4.86 (+0.52) | 3.52 → 3.90 (+0.38) | 3.49 → 3.88 (+0.39) |
+| p99 latency, ms | 12.97 → 13.50 (+0.53) | 6.22 → 6.58 (+0.36) | 6.68 → 7.84 (+1.16) |
+| p99.9 latency, ms | 20.26 → 19.97 (-0.29) | 12.15 → 12.60 (+0.45) | 13.57 → 15.10 (+1.53) |
+| CPU used, in CPUs | 0.06 → 0.08 (+0.02) | 0.16 → 0.20 (+0.04) | 0.34 → 0.48 (+0.14) |
+| Container memory, MiB | 425 → 600 (+175) | 485 → 685 (+200) | 614 → 802 (+188) |
+| Live heap after a full GC, MiB | 44 → 67 (+23) | 62 → 85 (+23) | 97 → 122 (+25) |
+
+p99.9 moves from run to run by more than the table's smallest differences: the three runs
+without Peekaboot at 50 req/s ranged from 19.5 to 23.6 ms. Container memory at the default
+settings differed by up to 59 MiB between runs.
+
+Startup to the first answered request took 4,190 ms without Peekaboot and 5,805 ms with it
+(+1,615 ms), the median of 20 cold starts.
+
+With the starter on the classpath and Peekaboot off, the application paid +0.03 to
++0.06 ms at p50, up to +0.03 CPUs at 500 req/s, 4 to 23 MiB of memory, and +320 ms of startup.
+That is the cost of what [the starter brings](#class-path) while off. PetClinic already uses
+Actuator, so the figures leave out what Actuator costs an application without it.
+
+With `management.tracing.sampling.probability=0.1`, Peekaboot was not cheaper. p50 and p90
+latency matched the default's. CPU matched it at 50 and 500 req/s and was 0.03 CPUs higher at
+200 req/s. p99 at 500 req/s was 0.18 ms higher. Container memory was 54 to 79 MiB lower.
+
+What single steps cost, in time on one thread:
+
+| Operation | Cost |
+|---|---|
+| Recording a request's headers and parameters (12 headers, 2 parameters) | 19.4 µs |
+| Recording a log line | 0.16 µs, or 5.8 µs with a 60-frame stack trace |
+| Masking the literals of a SQL statement | 1.5 µs |
+| Storing a span | 0.49 µs |
+| Storing a trace of 20 spans | 6.0 µs |
+| Storing the trace of a failed request, with its logged exception | 68 µs |
+
+These are single steps and do not add up to a request. A whole request of this mix, with its
+queries, logs and spans, cost 0.2 to 0.4 ms of CPU.
+
+Measured on one AMD Ryzen 7 PRO 8700GE host, with Spring Boot 4.2.0, Temurin 25 and
+PostgreSQL 19.0 at default settings. The application had 4 CPUs (2 cores), 2 GiB of memory and
+`-Xmx1g`. The load was a fixed mix of page views, form posts and 1% errors, sent with few request
+headers where the request row above uses 12, and nobody viewed the dashboard or called the API. Peekaboot was a development build after 1.7.0. The [method and every
+run]({{ site.repository_url }}/blob/HEAD/peekaboot-benchmarks/README.md) are in the repository.
+
 ## Uptime monitors {#uptime-monitors}
 
 Point a monitor at `/peekaboot/api/health` with an `Authorization: Basic ...` header made from

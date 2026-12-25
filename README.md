@@ -174,6 +174,7 @@ surviving page's front matter (`jekyll-redirect-from` is enabled in `_config.yml
 | Anything under `peekaboot.storage`, or what the stores write | `_includes/facts/storage-files.md`, `_includes/facts/local-run-disk.md`, `docs/configuration.md`, `docs/security.md`, `docs/insights.md`, `docs/traces.md` |
 | The runs projection, its columns or its badges | `docs/dashboard.md` (*Lifecycle*) |
 | The error page, its back-off rules or the override | `docs/error-page.md`, `_includes/facts/error-page-accept.md` |
+| New overhead results under `peekaboot-benchmarks/results/` | `docs/in-production.md` (*Measured overhead*) |
 
 `tokens.css` is not on that list. This site does not document theming; the product repo's
 `peekaboot-frontend/README.md` owns the token set.
