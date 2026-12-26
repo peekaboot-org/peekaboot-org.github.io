@@ -7,8 +7,9 @@ permalink: /docs/dev-toolbar/
 {% include screenshot.html name="toolbar-collapsed" %}
 
 The bar shows the response status, method and path, controller method, duration, span count,
-query count and total query time, log count, error and warning log counts when there are any,
-and the trace id, which copies on click. The logo opens the dashboard in a new tab. Click
+query count and total query time, a command count for each other data store the request called,
+such as "1 Redis command", log count, error and warning log counts when there are any, and the
+trace id, which copies on click. The logo opens the dashboard in a new tab. Click
 anywhere else on the bar, or press Enter or Space while it has focus, to open the trace detail
 on top of your page. It is the one the dashboard's Traces tab uses, see
 [Traces]({{ '/docs/traces/' | relative_url }}#the-trace-view).

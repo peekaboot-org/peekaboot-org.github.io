@@ -138,6 +138,14 @@ them until you untick Maintenance under Excluded. Over the HTTP API,
 [`rootActionType=*`]({{ '/docs/api/' | relative_url }}#endpoints) returns every type.
 {: #maintenance-traces-hidden}
 
+The Traces tab also filters by call type. Under the type filter, a chip each names Incoming
+request, Outgoing call, SQL, Data store, Messaging, Background and App code, as the legend of the
+[Spans tab](#the-trace-view) does. Press one or more to list the traces with a span of any of
+them, so SQL and Data store lists a trace with either. A task's row counts the task's own spans.
+The link keeps the filter, and Clear filter lifts it. Over the HTTP API it is
+[`callType`]({{ '/docs/api/' | relative_url }}#endpoints).
+{: #call-type-filter}
+
 ## The trace detail {#the-trace-view}
 
 Click a row on the Traces tab, or click the dev toolbar, to open a trace's detail. It has four
@@ -148,12 +156,29 @@ the details you opened. A tab you left with a filter on comes back unfiltered, a
 
 **Spans** shows the span tree, nested as the spans ran.
 
-- Each span shows its kind, tags, duration and, where the self time is shorter, self time: the
+- Each span starts with a coloured icon for its call type: Incoming request, Outgoing call, SQL,
+  Data store, Messaging, Background or App code. Hover the icon to see the system the span
+  called, such as "SQL · PostgreSQL" or "Data store · Redis". Data store covers the stores that
+  are not SQL databases, such as Redis or MongoDB. A Background span's bar is striped in App
+  code's grey, so the two differ by pattern as well as by icon.
+- The legend above the tree lists the call types the trace has. Press one or more to show only
+  those spans. The spans leading to them stay, with a faded bar and a dimmed name. The link
+  keeps the filter.
+- Each span shows its tags, duration and, where the self time is shorter, self time: the
   time the span spent outside its child spans. A JDBC `connection` span counts only its wait for
   the pool and the time after its last commit or rollback. The work between, apart from its
   queries, counts for the span that held the connection.
   Click its name for issues, full tags, the exception with its stack trace, the query or its
   log lines.
+- A span's details open with "Peekaboot's reading": its call type, its issues and where the call
+  went. For an outgoing HTTP call that is the base URL, path and query. For SQL it is the system,
+  host, database and data source. For a data store it is the system and host, and the database
+  index for Redis. For a message it is the destination and whether it was sent or received. A
+  value Peekaboot took from your configuration and not from the span is marked "from
+  configuration". For SQL, a data source always is, and a host and a database are when the span
+  doesn't record them. For Redis, the database index always is. A trace from an earlier run shows
+  only what its spans recorded. "Recorded on the span" holds the span's kind, id, exception and
+  tags.
 - When the trace failed, the header names its cause and links to the span.
 - Most self time, above the tree, lists up to three spans that spent the longest on their own
   work.
@@ -164,13 +189,16 @@ the details you opened. A tab you left with a filter on comes back unfiltered, a
 
 {% include screenshot.html name="trace-detail-queries" %}
 
-**Queries** lists the database queries the trace ran, one row for each.
+**Queries** lists the SQL queries the trace ran and the commands it sent to other data stores, one row for each.
 
 - Each row names the database and DataSource the statement ran on, and shows its duration and
   row count. A query at or above `peekaboot.tracing.slow-query-threshold` (default 50ms) is
   marked SLOW.
+- Commands to Redis and other data stores are listed too. They don't count as SQL queries and are
+  never marked SLOW. The trace's stats show "N queries" for SQL and, beside it, one stat per
+  store, such as "N Redis commands".
 - A call that records no statement, such as a Redis command, shows the command, for example `GET`.
-  A recorded Redis statement is plain text, here and on the Spans tab, without **Copy SQL** and
+  A recorded data store statement, such as a Redis one, is plain text, here and on the Spans tab, without **Copy SQL** and
   **Open in SQL Studio**. Its values show, apart from credentials masked
   [by value shape]({{ '/docs/security/' | relative_url }}#what-gets-masked-and-how).
 - Every JDBC statement shows with every string, number, hex and dollar-quoted literal replaced by
@@ -244,7 +272,9 @@ An issue marks one span in the tree. The thresholds live under `peekaboot.tracin
 reached, see [HTTP API, issue fields]({{ '/docs/api/' | relative_url }}#issue-fields).
 
 REPEATED_QUERY finds the N+1 pattern. Statements that differ only in string or number literals
-count as the same. CLIENT_ERROR is raised on the root server span only.
+count as the same. A data store command counts too where its span records the command's text,
+since the same command sent again and again is an N+1 as well. CLIENT_ERROR is raised on the root
+server span only.
 
 CONNECTION_HELD is raised on the `connection` span. The connection counts as held from when the
 pool hands it over until it is returned. The wait for the pool does not count. It counts as used

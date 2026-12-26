@@ -164,9 +164,13 @@ function that commits by itself keeps what it did.
 ## Open a query from a trace {#open-from-a-trace}
 
 The Queries tab of a [trace]({{ '/docs/traces/' | relative_url }}) and the query panel of a span have a link
-**Open in SQL Studio**. It selects the data source, puts the statement into the editor and runs nothing. If the
-editor holds a different statement, a warning asks first, with the buttons "Replace" and "Keep mine". From the
-toolbar on a page of your application, it opens in a new tab.
+**Open in SQL Studio**. It selects the data source the query ran on, puts the statement into the editor and runs
+nothing. If the editor holds a different statement, a warning asks first, with the buttons "Replace" and "Keep
+mine". From the toolbar on a page of your application, it opens in a new tab.
+
+For a trace from before a restart, SQL Studio selects the data source of the running application that the
+recorded pool name fits, and a note says so. Where no data source fits, or several do, a note asks you to check
+the selected one.
 
 The recorded bind values are filled in, where [they are
 recorded]({{ '/docs/configuration/' | relative_url }}#peekaboottracing). A `?` stays where SQL Studio cannot
@@ -180,6 +184,7 @@ Peekaboot cannot tell which `?` stand for a value. The usual reasons for a `?` a
 - It is a time on MySQL or MariaDB, and the JDBC URL or the pool's data source properties name a time zone
   other than the JVM's.
 - It is a time on MySQL or MariaDB, and the pool is not HikariCP.
+- It is a time on MySQL or MariaDB, and the trace is from before a restart.
 - It is a time bound in a zone other than the JVM's, as Hibernate does with `hibernate.jdbc.time_zone`. H2,
   MySQL and MariaDB still get this one filled in.
 - The query ran as a batch.

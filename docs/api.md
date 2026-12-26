@@ -35,7 +35,7 @@ them anywhere else.
 | [`/peekaboot/api/features`](#features) | none | `200`, `400` |
 | [`/peekaboot/api/actuator/all/insights`](#environment-and-configuration) | `locale`, `unmask` | `200`, `400` |
 | [`/peekaboot/api/metrics`](#meters) | `name` | `200`, `400` |
-| [`/peekaboot/api/traces`](#trace-list) | `limit`, `cursor`, `bucket`, `rootActionType`, `rootOperation`, `route`, `path`, `statusCode`, `outcome`, `minDurationMs`, `since`, `until`, `view` | `200`, `400` |
+| [`/peekaboot/api/traces`](#trace-list) | `limit`, `cursor`, `bucket`, `rootActionType`, `callType`, `rootOperation`, `route`, `path`, `statusCode`, `outcome`, `minDurationMs`, `since`, `until`, `view` | `200`, `400` |
 | [`/peekaboot/api/traces/{traceId}`](#single-trace) | none | `200`, `400`, `404` |
 | [`/peekaboot/api/logs`](#log-search) | `level`, `q`, `logger`, `traceId`, `traced`, `since`, `until`, `limit`, `cursor` | `200`, `400` |
 | [`/peekaboot/api/health/history`](#health-history) | `since`, `until`, `limit`, `cursor` | `200`, `400` |
@@ -102,7 +102,7 @@ no single parameter is.
 
 | Status | When | `parameter` |
 |---|---|---|
-| `400` | An unknown `bucket`, `rootActionType`, `view`, `outcome`, log search `level` or insights `series` id. `detail` lists the accepted values. | The parameter |
+| `400` | An unknown `bucket`, `rootActionType`, `callType`, `view`, `outcome`, log search `level` or insights `series` id. `detail` lists the accepted values. | The parameter |
 | `400` | A value that is no number, boolean, ISO-8601 instant or language tag, or is outside its range, such as `limit=0`, an `until` not later than `since`, a `route` that does not start with `/`, a missing or out-of-range insights `level`, or an empty id in `series`. `detail` gives the range. | The parameter |
 | `400` | A `cursor` the endpoint did not hand out, or one handed out before the application restarted. | `cursor` |
 | `400` | A parameter the endpoint does not take, or one sent more than once. `detail` lists the parameters it takes, or `none`. | The parameter |
@@ -192,6 +192,7 @@ reads `null`. Without a `MeterRegistry` the response is `{metrics: []}`. With
 | `cursor` | The `next` of an earlier response | none, the first page |
 | `bucket` | `all`, `errors`, `slow`, any case | `all` |
 | `rootActionType` | Comma-separated [root action types]({{ '/docs/traces/' | relative_url }}#root-action-type) with their API values, any case, or `*` alone, which includes `MAINTENANCE` | Every type except `MAINTENANCE` |
+| `callType` | Comma-separated call types, any case: `INCOMING`, `OUTGOING`, `SQL`, `DATA_STORE`, `MESSAGING`, `BACKGROUND` or `APP_CODE`. Lists rows with a span of any of them. A task's row counts the task's own spans. | none |
 | `rootOperation` | Part of the name of the row's root span, any case | none |
 | `route` | The request's route as `summary.request.route` shows it, such as `/persons/{id}`, exactly | none |
 | `path` | The start of the request path as `summary.request.path` shows it, after masking | none |
@@ -270,7 +271,7 @@ List rows and the [single trace](#single-trace) share one shape, `{summary, data
 | `cause` | Where to start reading a failed trace, `{type, message, applicationFrame, spanId}`. See [cause](#cause). |
 | `issues` | Every span's [issues](#issue-fields), in the order the Spans tab draws the tree. |
 | `hotspots` | The spans with the most self time, at most three, largest first: `[{spanId, name, selfMs}]`. `selfMs` is the [span field](#span-fields), so a JDBC `connection` span counts only its pool wait and the time after its last commit or rollback. |
-| `counts` | `{spans, queries: {count, totalDurationMs}, logs: {count, errorCount, warnCount}, droppedSpans, droppedLogs}`. See [counts](#counts). |
+| `counts` | `{spans, queries: {count, commandCounts, totalDurationMs}, logs: {count, errorCount, warnCount}, droppedSpans, droppedLogs}`. See [counts](#counts). |
 | `subtree` | `null` for a whole trace. On a row for an async task: `{rootSpanId, enclosedByStoredTrace}`. `enclosedByStoredTrace` is `false` when the task's parent span is no longer in the store. |
 
 A row for an async task reports the task's own work. Its `buckets`, `counts.droppedSpans` and
@@ -308,7 +309,9 @@ span that answered with the 5xx. `cause` is `null` when nothing failed.
 
 #### Counts {#counts}
 
-`spans` counts the stored spans and `queries` the database queries among them. `logs` counts the
+`spans` counts the stored spans. `queries` is `{count, commandCounts, totalDurationMs}`: `count` is the SQL
+queries among them, and `commandCounts` maps each other data store, lower case, to its commands,
+such as `{"redis": 3}`. It is `{}` where there are none. `logs` counts the
 stored log lines by level, the server's ERROR line for a synchronous request that failed with an
 exception included. `droppedSpans` counts the spans
 [`max-spans-per-trace`]({{ '/docs/configuration/' | relative_url }}#peekaboottracing) evicted,
@@ -322,13 +325,13 @@ dashboard shows a `TRUNCATED` badge when `droppedSpans` is above zero.
 | `rootSpan` | The span tree, see [span fields](#span-fields). `null` while `summary.complete` is `false`, and on a complete trace whose root [`max-spans-per-trace`]({{ '/docs/configuration/' | relative_url }}#peekaboottracing) dropped. |
 | `orphans` | While `rootSpan` is `null`, every stored span as subtrees, earliest start first. `[]` when there is a `rootSpan`. |
 | `logs` | The trace's [log lines](#log-fields). |
-| `queries` | The trace's [queries](#query-fields). |
+| `queries` | The trace's [queries](#query-fields): the SQL queries and the commands to other data stores. |
 | `httpExchange` | Request and response details. The request's `path` is masked by value shape. `null` on a row for an async task, and when none was captured. |
 
 ### Span fields {#span-fields}
 
 Each span is `{spanId, name, kind, startTime, durationMs, selfMs, status, children, tags, events,
-issues, exception, statement, rowCount, asyncEntry, dataSource}`.
+issues, exception, statement, rowCount, asyncEntry, callType, call, dataSource}`.
 
 | Field | Meaning |
 |---|---|
@@ -340,6 +343,29 @@ issues, exception, statement, rowCount, asyncEntry, dataSource}`.
 | `dataSource` | On a JDBC `connection` span, the HikariCP pool name, else the DataSource name. `null` when neither is known, and on every other span. |
 | `rowCount` | Rows returned by a query, where the JDBC instrumentation reported it. |
 | `asyncEntry` | `true` on the span that starts an async task. |
+| `callType` | `INCOMING`, `OUTGOING`, `SQL`, `DATA_STORE`, `MESSAGING`, `BACKGROUND` or `APP_CODE`. `DATA_STORE` covers every store other than SQL, such as Redis or MongoDB. |
+| `call` | What the span called, in one of four shapes chosen by `callType`, see [call](#span-call). `null` for `INCOMING`, `BACKGROUND` and `APP_CODE`, and wherever nothing is known. |
+
+#### Call {#span-call}
+
+| `callType` | `call` |
+|---|---|
+| `OUTGOING` | `{method, baseUrl, path, query}`. `query` is a list of `{name, value}`. |
+| `SQL` | `{system, hosts, database, dataSource}`. `system` is spelled as it was read, such as `POSTGRESQL` or `postgresql`, so compare it without regard to case. |
+| `DATA_STORE` | `{system, hosts, database}`. `database` is the Redis database index, `null` for any other store. |
+| `MESSAGING` | `{destination, direction}`. `direction` is `SEND` or `RECEIVE`. |
+
+`hosts` is a list of strings, each `host:port`. An IPv6 host is in brackets, as in `[::1]:5432`,
+and an entry has no `:port` where the port is unknown.
+
+Each field is `{value, origin}`, or `null` where it is unknown. `origin` is `SPAN` where the span
+recorded the value and `CONFIGURATION` where Peekaboot took it from your application's configuration.
+`dataSource` is always `CONFIGURATION`. Where the configuration is ambiguous, the value is `null`.
+With several Redis connection factories, the database is the one of the factory configured with the
+span's host and port, when only one is. Factories that share one host and port, such as two database
+indexes on one server, leave it `null`, and a Sentinel or cluster factory never matches. Names are
+compared as written, so `localhost` does not match `127.0.0.1`. A trace from an earlier run, as one
+kept across a restart, has no `CONFIGURATION` value: it shows only what its spans recorded.
 
 In `exception`, `type` is the canonical class name of the last exception recorded on the span,
 `null` when none was recorded. `message` is the exception's message, else the span's error
@@ -586,7 +612,7 @@ while the target is down. It is `null` for a component Peekaboot cannot describe
 
 | Component | `connection` |
 |---|---|
-| DataSource | `{dataSource, product, hosts: [{hostname, port}], database, instance}`. The bean's name, the product the JDBC URL names (`POSTGRESQL`), and the SQL Server instance where the URL has one. A `port` the URL leaves out is the driver's default, such as `5432` for PostgreSQL. Only Hikari pools are described. |
+| DataSource | `{dataSource, poolName, product, hosts: [{hostname, port}], database, instance}`. The bean's name, the pool's name (`null` where unknown or HikariCP generated it, such as `HikariPool-1`), the product the JDBC URL names (`POSTGRESQL`), and the SQL Server instance where the URL has one. A `port` the URL leaves out is the driver's default, such as `5432` for PostgreSQL. Only Hikari pools are described. |
 | Redis | `{hosts: [{hostname, port}], database}`. Lettuce and Jedis both work. `database` is `null` for a cluster. A Lettuce static master/replica setup shows `localhost:6379`. |
 | Mail | `{host, port}` of each `JavaMailSenderImpl` bean behind the mail check, yours or Spring Boot's. `port` is `null` where none is set, and `connection` is `null` for a sender without a host. |
 
