@@ -170,6 +170,8 @@ the details you opened. A tab you left with a filter on comes back unfiltered, a
   queries, counts for the span that held the connection.
   Click its name for issues, full tags, the exception with its stack trace, the query or its
   log lines.
+- A JDBC `connection` span holds the queries, result sets and generated keys that ran on it. One
+  that could have run on more than one open connection of its pool shows beside them instead.
 - A span's details open with "Peekaboot's reading": its call type, its issues and where the call
   went. For an outgoing HTTP call that is the base URL, path and query. For SQL it is the system,
   host, database and data source. For a data store it is the system and host, and the database
