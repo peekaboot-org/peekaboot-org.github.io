@@ -13,6 +13,8 @@
       url: /docs/dashboard/
     - title: Traces
       url: /docs/traces/
+    - title: Systems
+      url: /docs/systems/
     - title: Insights
       url: /docs/insights/
     - title: SQL Studio

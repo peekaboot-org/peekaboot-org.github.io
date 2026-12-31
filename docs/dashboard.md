@@ -172,6 +172,16 @@ with a **View the trace this ran under** link while that trace is stored.
 [across restarts]({{ '/docs/traces/' | relative_url }}#persisted-traces), where a cut-off trace
 shows an INTERRUPTED badge.
 
+## Systems {#systems}
+
+Systems lists the traffic that comes into your application and the systems it calls, with the
+calls, errors and p95 of each. Incoming rows cover the HTTP API with its routes and callers,
+the brokers your application consumed from and its scheduled tasks. Outgoing rows cover
+every data source, data store, broker, HTTP service and mail server it is configured for or
+called. Numbers link to the Traces tab on the traces behind them. The run picker and the
+window picker choose what is counted. [Systems]({{ '/docs/systems/' | relative_url }}) covers
+the tables and the callers.
+
 ## Meters {#meters}
 
 {% include screenshot.html name="dashboard-meters" %}
@@ -264,6 +274,7 @@ grouped by type: cron, fixed delay, fixed rate and custom trigger.
 | Lifecycle | Always, unless switched off | `peekaboot.lifecycle.enabled` |
 | Health | Always, unless the application excludes Peekaboot's health auto-configuration | none |
 | Traces | The trace store exists. Without the OpenTelemetry SDK on the classpath the tab explains what to add instead of listing traces | `peekaboot.tracing.enabled` |
+| Systems | The trace store exists, as for Traces | `peekaboot.tracing.enabled` |
 | Meters | A Micrometer `MeterRegistry` bean exists | none |
 | SQL Studio | A `DataSource` bean exists. On by default for a local run only | `peekaboot.sql-studio.enabled` |
 | Flyway | At least one Flyway migration exists | none |

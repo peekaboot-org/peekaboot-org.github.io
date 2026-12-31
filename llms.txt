@@ -10,6 +10,7 @@ An agent debugging an application that runs Peekaboot starts with `GET /peekaboo
 - [peekaboot skill](https://github.com/peekaboot-org/peekaboot-skills): the recipes as an agent skill, with install steps
 - [HTTP API](https://www.peekaboot.org/docs/api/): every endpoint, parameter, field and error
 - [Traces](https://www.peekaboot.org/docs/traces/): what a trace holds, its outcome, issues and buckets
+- [Systems](https://www.peekaboot.org/docs/systems/): what the application talks to, its callers and the systems it calls
 - [Insights](https://www.peekaboot.org/docs/insights/): the metric history and the problems the API names
 - [SQL Studio](https://www.peekaboot.org/docs/sql-studio/): the dashboard tab that runs SQL on the application's data sources; it is no part of the API
 - [Security](https://www.peekaboot.org/docs/security/): what Peekaboot exposes, personal data, masking and the guard

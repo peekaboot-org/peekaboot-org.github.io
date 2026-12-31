@@ -363,6 +363,16 @@ stops startup with a message naming the problem.
 Memory follows `size`, not `interval`, and Peekaboot logs the total at startup. See [what it
 costs]({{ '/docs/insights/' | relative_url }}#what-it-costs).
 
+### Reverse DNS {#peekabootreversedns}
+
+| Property | Default | Effect |
+|---|---|---|
+| `peekaboot.reverse-dns.enabled` | `true` | Looks up the DNS names of the addresses the dashboard shows, in the background: the machine's own on the Overview tab and the callers' on the [Systems tab]({{ '/docs/systems/' | relative_url }}#callers). With `false`, every address shows without names and Peekaboot asks DNS nothing. |
+
+Only loopback and private caller addresses are recorded, and other callers count as an external
+client. A public address from `X-Forwarded-For` is looked up only if you took that header off
+`peekaboot.masking.request-headers`.
+
 ## Spring Boot defaults Peekaboot changes {#what-peekaboot-sets-in-your-application}
 
 Anything you set yourself wins. Peekaboot sets no `spring.task.execution.*` property.

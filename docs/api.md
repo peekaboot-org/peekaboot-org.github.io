@@ -35,12 +35,13 @@ them anywhere else.
 | [`/peekaboot/api/features`](#features) | none | `200`, `400` |
 | [`/peekaboot/api/actuator/all/insights`](#environment-and-configuration) | `locale`, `unmask` | `200`, `400` |
 | [`/peekaboot/api/metrics`](#meters) | `name` | `200`, `400` |
-| [`/peekaboot/api/traces`](#trace-list) | `limit`, `cursor`, `bucket`, `rootActionType`, `callType`, `rootOperation`, `route`, `path`, `statusCode`, `outcome`, `minDurationMs`, `since`, `until`, `view` | `200`, `400` |
+| [`/peekaboot/api/traces`](#trace-list) | `limit`, `cursor`, `bucket`, `rootActionType`, `callType`, `system`, `failedSystem`, `consumedFrom`, `failedConsumedFrom`, `run`, `rootOperation`, `route`, `path`, `statusCode`, `outcome`, `minDurationMs`, `since`, `until`, `view` | `200`, `400` |
 | [`/peekaboot/api/traces/{traceId}`](#single-trace) | none | `200`, `400`, `404` |
 | [`/peekaboot/api/logs`](#log-search) | `level`, `q`, `logger`, `traceId`, `traced`, `since`, `until`, `limit`, `cursor` | `200`, `400` |
 | [`/peekaboot/api/health/history`](#health-history) | `since`, `until`, `limit`, `cursor` | `200`, `400` |
 | [`/peekaboot/api/health/history/{id}`](#health-history) | none | `200`, `400`, `404` |
 | [`/peekaboot/api/routes`](#routes) | none | `200`, `400` |
+| [`/peekaboot/api/systems`](#systems) | `run`, `window` | `200`, `400`, `404` |
 | [`/peekaboot/api/errors`](#error-digest) | `since`, `route` | `200`, `400` |
 | [`/peekaboot/api/health`](#health) | none | `200`, `400`, `503` |
 | [`/peekaboot/api/insights/config`](#the-insights-endpoints) | none | `200`, `400`, `404` when Insights is off |
@@ -193,6 +194,11 @@ reads `null`. Without a `MeterRegistry` the response is `{metrics: []}`. With
 | `bucket` | `all`, `errors`, `slow`, any case | `all` |
 | `rootActionType` | Comma-separated [root action types]({{ '/docs/traces/' | relative_url }}#root-action-type) with their API values, any case, or `*` alone, which includes `MAINTENANCE` | Every type except `MAINTENANCE` |
 | `callType` | Comma-separated call types, any case: `INCOMING`, `OUTGOING`, `SQL`, `DATA_STORE`, `MESSAGING`, `BACKGROUND` or `APP_CODE`. Lists rows with a span of any of them. A task's row counts the task's own spans. | none |
+| `system` | A system's name as [`/peekaboot/api/systems`](#systems) gives it, any case. Lists rows with a call to it, a message sent or received included. A task's row counts the task's own spans. The name is read in the run the row belongs to, so a name that run does not have lists nothing. | none |
+| `failedSystem` | As `system`, for rows with a failed call to the system | none |
+| `consumedFrom` | A broker's name as `/peekaboot/api/systems` gives it. Lists rows holding a message received from that broker, one received inside a request's trace included. | none |
+| `failedConsumedFrom` | As `consumedFrom`, for rows where such a receive failed | none |
+| `run` | The start of a run, an ISO-8601 instant such as `2026-12-30T08:00:00Z`, as `summary.run` shows it. Lists the traces that run stored. A malformed value answers `400`. | every run |
 | `rootOperation` | Part of the name of the row's root span, any case | none |
 | `route` | The request's route as `summary.request.route` shows it, such as `/persons/{id}`, exactly | none |
 | `path` | The start of the request path as `summary.request.path` shows it, after masking | none |
@@ -249,7 +255,7 @@ start again from the first page to be sure.
 List rows and the [single trace](#single-trace) share one shape, `{summary, data}`:
 
 ```
-{summary: {traceId, startTime, durationMs, complete, run, rootActionType, rootOperation, request,
+{summary: {traceId, startTime, durationMs, complete, run, rootActionType, rootOperation, rootLabel, request,
            outcome, buckets, reasons, cause, issues, hotspots, counts, subtree},
  data: {rootSpan, orphans, logs, queries, httpExchange}}
 ```
@@ -264,13 +270,14 @@ List rows and the [single trace](#single-trace) share one shape, `{summary, data
 | `run` | When the run of the application that produced the trace started, the `startedAt` of its row in [`/peekaboot/api/lifecycle/runs`](#restart-history). `null` until that run finished starting. |
 | `rootActionType` | What started the trace, see [Traces, trace types]({{ '/docs/traces/' | relative_url }}#root-action-type). `UNKNOWN` while the root is missing. |
 | `rootOperation` | The name of the row's root span. `null` while the root is missing. |
+| `rootLabel` | The root span's [`label`](#span-fields), which is what a row of the trace list reads. `null` while the root is missing. |
 | `request` | The root span's HTTP request, `{method, route, path, statusCode}`. `path` is masked by value shape. `route` is the route tag as recorded, such as `/persons/{id}`, and `null` when the request recorded none, or only a placeholder such as `NOT_FOUND`. `request` is `null` when the root is missing or is no HTTP request. |
 | `outcome` | `IN_PROGRESS` while `complete` is `false`, or `INTERRUPTED` for a trace [restored](#single-trace) from an earlier run that stopped before its root arrived. Else `ERROR` when a span failed, a server span answered with a 5xx or a line was logged at `ERROR`. Else `OK`. A 4xx is no failure. |
 | `buckets` | The buckets that hold the trace now: `ERRORS`, `SLOW`, both in that order, or none. `ALL` is never named. |
 | `reasons` | Why the trace failed or ran slow, `[{kind, spanId, detail}]`. See [reasons](#reasons). |
 | `cause` | Where to start reading a failed trace, `{type, message, applicationFrame, spanId}`. See [cause](#cause). |
 | `issues` | Every span's [issues](#issue-fields), in the order the Spans tab draws the tree. |
-| `hotspots` | The spans with the most self time, at most three, largest first: `[{spanId, name, selfMs}]`. `selfMs` is the [span field](#span-fields), so a JDBC `connection` span counts only its pool wait and the time after its last commit or rollback. |
+| `hotspots` | The spans with the most self time, at most three, largest first: `[{spanId, name, label, target, selfMs}]`. `label` and `target` are the [span fields](#span-fields), and `target` is `null` unless the list is requested with `view=full`. `selfMs` is the [span field](#span-fields), so a JDBC `connection` span counts only its pool wait and the time after its last commit or rollback. |
 | `counts` | `{spans, queries: {count, commandCounts, totalDurationMs}, logs: {count, errorCount, warnCount}, droppedSpans, droppedLogs}`. See [counts](#counts). |
 | `subtree` | `null` for a whole trace. On a row for an async task: `{rootSpanId, enclosedByStoredTrace}`. `enclosedByStoredTrace` is `false` when the task's parent span is no longer in the store. |
 
@@ -310,8 +317,8 @@ span that answered with the 5xx. `cause` is `null` when nothing failed.
 #### Counts {#counts}
 
 `spans` counts the stored spans. `queries` is `{count, commandCounts, totalDurationMs}`: `count` is the SQL
-queries among them, and `commandCounts` maps each other data store, lower case, to its commands,
-such as `{"redis": 3}`. It is `{}` where there are none. `logs` counts the
+queries among them, and `commandCounts` maps each other data store to its commands,
+such as `{"Redis": 3}`, keyed by the store's display name. It is `{}` where there are none. `logs` counts the
 stored log lines by level, the server's ERROR line for a synchronous request that failed with an
 exception included. `droppedSpans` counts the spans
 [`max-spans-per-trace`]({{ '/docs/configuration/' | relative_url }}#peekaboottracing) evicted,
@@ -331,7 +338,7 @@ dashboard shows a `TRUNCATED` badge when `droppedSpans` is above zero.
 ### Span fields {#span-fields}
 
 Each span is `{spanId, name, kind, startTime, durationMs, selfMs, status, children, tags, events,
-issues, exception, statement, rowCount, asyncEntry, callType, call, dataSource}`.
+issues, exception, statement, rowCount, asyncEntry, callType, call, label, target, dataSource}`.
 
 | Field | Meaning |
 |---|---|
@@ -340,6 +347,8 @@ issues, exception, statement, rowCount, asyncEntry, callType, call, dataSource}`
 | `issues` | The span's [issues](#issue-fields). |
 | `exception` | Why the span failed, `{type, message, stackTrace, hiddenFrames, applicationFrames}`. `null` on spans that did not fail. |
 | `statement` | The [statement](#statement-fields) of a database query span. `null` on other spans and when no statement was recorded. |
+| `label` | What a span row reads. It is the `name` with an HTTP method in upper case, and on a request served its route, as in `http GET /persons/{id}`. A data store command names its store, as in `get · Redis`. `name` stays the raw span name. |
+| `target` | The name of the system the span called, as [`/peekaboot/api/systems`](#systems) names it, such as `orders-db`, `Redis` or `profile-service`. Never a path. `null` where the span called no system, and on every span of a trace listed without `view=full`. A JDBC `connection` span names its data source. |
 | `dataSource` | On a JDBC `connection` span, the HikariCP pool name, else the DataSource name. `null` when neither is known, and on every other span. |
 | `rowCount` | Rows returned by a query, where the JDBC instrumentation reported it. |
 | `asyncEntry` | `true` on the span that starts an async task. |
@@ -351,8 +360,8 @@ issues, exception, statement, rowCount, asyncEntry, callType, call, dataSource}`
 | `callType` | `call` |
 |---|---|
 | `OUTGOING` | `{method, baseUrl, path, query}`. `query` is a list of `{name, value}`. |
-| `SQL` | `{system, hosts, database, dataSource}`. `system` is spelled as it was read, such as `POSTGRESQL` or `postgresql`, so compare it without regard to case. |
-| `DATA_STORE` | `{system, hosts, database}`. `database` is the Redis database index, `null` for any other store. |
+| `SQL` | `{system, hosts, database, dataSource}`. `system` is the display name, such as `PostgreSQL` or `SQL Server`. A system with no display name keeps the name it was recorded under. |
+| `DATA_STORE` | `{system, hosts, database}`. `system` is the display name, such as `Redis` or `MongoDB`. `database` is the Redis database index, `null` for any other store. |
 | `MESSAGING` | `{destination, direction}`. `direction` is `SEND` or `RECEIVE`. |
 
 `hosts` is a list of strings, each `host:port`. An IPv6 host is in brackets, as in `[::1]:5432`,
@@ -550,6 +559,73 @@ Requests no controller matched, under Spring Boot's default static-resource mapp
 The `route: null` row holds the requests recorded without a route.
 
 Fetch a `latestErrorTraceId` as a [single trace](#single-trace) to read the failure.
+
+## Systems {#systems}
+
+`GET /peekaboot/api/systems` lists what the application talks to in one run: the traffic that
+came in and every system it called, each with its numbers. It takes `run` and `window`. With
+tracing off the endpoint is absent.
+
+```
+{run, running, runs, window, windows, complete, namesPending,
+ incoming: {http: {traffic, routeCount, topRoutes: [{method, route, traffic}],
+                   callers: {distinct, listed: [{address, via, names, shared, namesPending, calls}],
+                             externalCalls, more, moreCalls}},
+            brokers: [{system, topics, traffic}],
+            scheduled: {traffic}},
+ outgoing: [{name, kind, namedFrom,
+             details: {product, database, schema, hosts, baseUrl, configKey, bean, pool,
+                       clusterId, bootstrapServers},
+             idle, callsTraced, topics, traffic}]}
+```
+
+`traffic` is `{calls, errors, p95Ms, storedTraces, traces, failedTraces}` in every row.
+
+| Parameter | Values | Default |
+|---|---|---|
+| `run` | The start of a run, one of `runs`, as an ISO-8601 instant | The running application. An unknown run answers `404`. |
+| `window` | `15m`, `24h` or `run`. An earlier run ignores it. | `15m` |
+
+| Field | Meaning |
+|---|---|
+| `run` | The start of the run shown. `null` for the running application before it reported ready. |
+| `running` | `true` for the running application's run. |
+| `runs` | The running application's start where known, then each earlier run the stored traces belong to, newest first. |
+| `window` | The time the counters cover. `null` for an earlier run. |
+| `windows` | Every window the counters keep. |
+| `complete` | `true` where the numbers count every call. `false` for an earlier run, whose numbers come from its stored traces alone. |
+| `namesPending` | `true` while the DNS names of a listed caller are still being looked up. |
+| `incoming.http` | The requests the application answered, `null` where none is counted or stored. `routeCount` is how many methods and routes answered, `topRoutes` the five busiest, busiest first. |
+| `incoming.http.callers` | Who sent the requests. `distinct` is the callers with an address, `listed` the busiest, `externalCalls` the calls that name no address, and `more` and `moreCalls` the callers left out of `listed` and their calls. |
+| `incoming.brokers` | One entry for each broker the application consumed from, by name. `system` is the broker's name as `outgoing` gives it, `topics` the topics it received from. |
+| `incoming.scheduled` | The runs of the scheduled tasks, `null` where none is counted or stored. |
+| `outgoing` | The systems the application is configured for or called, by kind and then name. |
+| `name` | The system's name, unique in the run. The `system` filter of the [trace list](#trace-list) takes it. |
+| `kind` | `SQL`, `DATA_STORE`, `MESSAGING`, `HTTP` or `MAIL`. |
+| `namedFrom` | Where the name came from: `POOL`, `BEAN`, `DATABASE`, `PRODUCT`, `CONFIG_KEY`, `HOST`, `CLUSTER` or `BOOTSTRAP_SERVER`. |
+| `details` | What is known about the system, masked. A value that is unknown is `null`, or an empty list for `hosts` and `bootstrapServers`. `baseUrl` is the scheme, host and port of an HTTP system, without a path. |
+| `idle` | `true` when the running application is configured for the system and has not called it in this run. Never for an earlier run, and never where `callsTraced` is `false`. |
+| `callsTraced` | `false` where its calls are not traced at all. That is the case for mail, so an unused mail server reads as one whose calls are not traced. |
+| `topics` | The names of the topics the application sent messages to. |
+| `traffic.calls`, `traffic.errors` | The calls in the window, or in the stored traces of an earlier run, and how many failed. |
+| `traffic.p95Ms` | The 95th percentile of their duration. `null` without calls. |
+| `traffic.storedTraces` | How many rows `traffic.traces` lists, whatever the window. |
+| `traffic.traces`, `traffic.failedTraces` | The query parameters of a [trace list](#trace-list) request that lists the stored traces holding such a call, and those holding a failed one. |
+
+A caller is `{address, via, names, shared, namesPending, calls}`. `via` is the peer a forwarded
+chain came through. `names` is empty where the address is shared, where its names are still
+being looked up and where it has none. Peekaboot records a caller's address only where it is
+loopback or private. Calls from any other address are in `externalCalls`. The `X-Forwarded-For`
+chain is recorded only while that header is off
+[`peekaboot.masking.request-headers`]({{ '/docs/configuration/' | relative_url }}#peekabootmasking).
+
+An earlier run has no configuration, so no system is `idle` there. The numbers of a running
+application count every call. The trace store holds fewer traces than calls, which is why
+`storedTraces` can be smaller than `calls`.
+
+```bash
+curl 'http://localhost:8080/peekaboot/api/systems?window=24h'
+```
 
 ## Error digest {#error-digest}
 

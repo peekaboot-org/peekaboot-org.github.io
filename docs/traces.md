@@ -146,6 +146,31 @@ The link keeps the filter, and Clear filter lifts it. Over the HTTP API it is
 [`callType`]({{ '/docs/api/' | relative_url }}#endpoints).
 {: #call-type-filter}
 
+The Traces tab also filters by system. The Systems tab's links open it on one system, listing
+the traces with a call to it, or with a failed call. A link on a broker lists the traces that
+received messages from it. Over the HTTP API these are
+[`system`, `failedSystem`, `consumedFrom` and `failedConsumedFrom`]({{ '/docs/api/' | relative_url }}#trace-list).
+{: #system-filter}
+
+## Span labels and targets {#span-labels-and-targets}
+
+A span row reads a label, and beside it, muted, the system the span called. The system is
+the name the [Systems tab]({{ '/docs/systems/' | relative_url }}) gives it.
+
+| Span | Label | Target |
+|---|---|---|
+| A request your application served | `http GET /persons/{id}` | none |
+| An outgoing HTTP call | `http POST` | The service, such as `profile-service` |
+| An SQL statement, a connection | The span's own name, such as `SELECT stock` or `connection` | The data source, such as `inventory-db` |
+| A data store command | The command and its store, such as `get · Redis` | The store, such as `Redis` |
+| A message sent or received | The span's own name | The broker, such as `Kafka` |
+| Anything else | The span's own name | none |
+
+HTTP methods read in upper case. The target is the system's name and never a path. A row too
+narrow for its target drops the target and keeps the label. The trace list and the Most self
+time list read the same labels. Over the HTTP API they are
+[`label` and `target`]({{ '/docs/api/' | relative_url }}#span-fields).
+
 ## The trace detail {#the-trace-view}
 
 Click a row on the Traces tab, or click the dev toolbar, to open a trace's detail. It has four
