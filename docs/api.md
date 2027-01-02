@@ -333,7 +333,7 @@ dashboard shows a `TRUNCATED` badge when `droppedSpans` is above zero.
 | `orphans` | While `rootSpan` is `null`, every stored span as subtrees, earliest start first. `[]` when there is a `rootSpan`. |
 | `logs` | The trace's [log lines](#log-fields). |
 | `queries` | The trace's [queries](#query-fields): the SQL queries and the commands to other data stores. |
-| `httpExchange` | Request and response details. The request's `path` is masked by value shape. `null` on a row for an async task, and when none was captured. |
+| `httpExchange` | Request and response details. The request's `path` is masked by value shape. The request's `peerAddress` is the address the connection came from when that is loopback or private, and `null` otherwise. `forwardedFor` lists the addresses of the `X-Forwarded-For` chain, and is `[]` while [`peekaboot.masking.request-headers`]({{ '/docs/configuration/' | relative_url }}#peekabootmasking) names that header. `null` on a row for an async task, and when none was captured. |
 
 ### Span fields {#span-fields}
 
